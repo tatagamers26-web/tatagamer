@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { PokiFooter } from "../footer";
+import { Footer } from "@/components/Footer";
 import { Icon } from "../ui-icon";
 import { SITE_NAME } from "../seo";
 import { PrivacyClient } from "./privacy-client";
@@ -311,7 +311,7 @@ export default function PrivacyPage() {
       </main>
 
       {/* Footer */}
-      <PokiFooter />
+      <Footer />
     </div>
   );
 }

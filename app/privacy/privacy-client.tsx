@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Icon } from "../ui-icon";
 
 export function PrivacyClient() {
   const [analyticsCookies, setAnalyticsCookies] = useState(true);

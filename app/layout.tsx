@@ -87,7 +87,11 @@ export const metadata: Metadata = {
   category: "games",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+interface RootLayoutProps {
+  children: React.ReactNode;
+}
+
+export default function RootLayout({ children }: RootLayoutProps) {
   const websiteLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",

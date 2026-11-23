@@ -20,6 +20,29 @@ const FEED =
   `https://rss.gamemonetize.com/rssfeed.php?format=json&category=All&type=html5&popularity=mostplayed&company=All&amount=${AMOUNT}`;
 const TTL = 60 * 60 * 1000;
 
+/** Build a canonical URL-safe slug for a category name. */
+export function categorySlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/^\./g, "")         // ".IO" → "IO"
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9-]/g, "")
+    .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/** Convert a URL slug back to the category name stored in the feed.
+ *  "2-player" → "2 Player", "io" → ".IO", etc. */
+export function slugToCategory(slug: string, categories: string[]): string | undefined {
+  const normalized = slug.toLowerCase().replace(/-/g, " ");
+  return categories.find(
+    (c) =>
+      c.toLowerCase() === normalized ||
+      c.toLowerCase().replace(/^\./, "") === normalized ||   // ".IO" → "io"
+      c.toLowerCase().replace(/\s+/g, "-") === slug.toLowerCase()
+  );
+}
+
 /** URL-safe slug from a game title. Falls back to the id when a title has no
  *  usable characters (a few feed titles are pure punctuation or CJK). */
 export function slugify(title: string, id: string): string {

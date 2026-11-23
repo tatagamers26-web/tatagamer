@@ -3,37 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { getCategories, getGames } from "@/lib/games";
+import { getCategories, getGames, categorySlug, slugToCategory } from "@/lib/games";
 import { Icon } from "../../ui-icon";
 import { CAT_ICON, SITE_NAME, siteUrl } from "../../seo";
-import { PokiFooter } from "../../footer";
+import { Footer } from "@/components/Footer";
 import { SearchDialog } from "../../search-dialog";
 import { AdLeaderboard } from "../../ad-unit";
-
-/* ── helpers ──────────────────────────────────────────────────────── */
-
-/** Convert a URL slug back to the category name stored in the feed.
- *  "2-player" → "2 Player", "io" → ".IO", etc. */
-function slugToCategory(slug: string, categories: string[]): string | undefined {
-  const normalized = slug.toLowerCase().replace(/-/g, " ");
-  return categories.find(
-    (c) =>
-      c.toLowerCase() === normalized ||
-      c.toLowerCase().replace(/^\./, "") === normalized ||   // ".IO" → "io"
-      c.toLowerCase().replace(/\s+/g, "-") === slug.toLowerCase()
-  );
-}
-
-/** Build a canonical URL-safe slug for a category name. */
-export function categorySlug(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/^\./g, "")         // ".IO" → "IO"
-    .replace(/\s+/g, "-")
-    .replace(/[^a-z0-9-]/g, "")
-    .replace(/-+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
+import { GameCard } from "@/components/GameCard";
 
 /* ── static params (build-time) ──────────────────────────────────── */
 
@@ -42,11 +18,16 @@ export async function generateStaticParams() {
   return cats.map((c) => ({ slug: categorySlug(c) }));
 }
 
+interface CategoryPageProps {
+  params: Promise<{ slug: string }>;
+  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
+}
+
 /* ── metadata ────────────────────────────────────────────────────── */
 
 export async function generateMetadata({
   params,
-}: PageProps<"/category/[slug]">): Promise<Metadata> {
+}: CategoryPageProps): Promise<Metadata> {
   const { slug } = await params;
   const categories = await getCategories();
   const category = slugToCategory(slug, categories);
@@ -82,7 +63,7 @@ export async function generateMetadata({
 
 /* ── page ─────────────────────────────────────────────────────────── */
 
-export default async function CategoryPage({ params }: PageProps<"/category/[slug]">) {
+export default async function CategoryPage({ params }: CategoryPageProps) {
   const { slug } = await params;
   const [categories, games] = await Promise.all([getCategories(), getGames()]);
   const category = slugToCategory(slug, categories);
@@ -160,9 +141,8 @@ export default async function CategoryPage({ params }: PageProps<"/category/[slu
             return (
               <Link key={c} href={`/category/${categorySlug(c)}`} className="group">
                 <span
-                  className={`flex h-[var(--cell)] flex-col items-center justify-center gap-1.5 rounded-[20px] px-1 text-center shadow-[0_6px_10px_rgba(6,55,59,0.18)] transition duration-200 group-hover:-translate-y-1 group-hover:shadow-[0_10px_16px_rgba(6,55,59,0.24)] ${
-                    active ? "bg-teal-500" : "bg-white"
-                  }`}
+                  className={`flex h-[var(--cell)] flex-col items-center justify-center gap-1.5 rounded-[20px] px-1 text-center shadow-[0_6px_10px_rgba(6,55,59,0.18)] transition duration-200 group-hover:-translate-y-1 group-hover:shadow-[0_10px_16px_rgba(6,55,59,0.24)] ${active ? "bg-teal-500" : "bg-white"
+                    }`}
                 >
                   <Icon name={CAT_ICON[c] ?? "joystick"} className={`h-8 w-8 ${active ? "text-white" : "text-teal-950"}`} />
                   <span className={`text-[11px] font-bold uppercase leading-tight ${active ? "text-white" : "text-teal-600"}`}>
@@ -201,23 +181,16 @@ export default async function CategoryPage({ params }: PageProps<"/category/[slu
 
             {/* Game grid */}
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-[var(--grid-gap)]">
-              {categoryGames.map((g) => (
-                <Link
+              {categoryGames.map((g, idx) => (
+                <GameCard
                   key={g.id}
-                  href={`/game/${g.slug}`}
-                  className="group relative aspect-square overflow-hidden rounded-2xl bg-white/40 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-xl"
-                >
-                  <Image
-                    src={g.thumb}
-                    alt={g.title}
-                    fill
-                    sizes="120px"
-                    className="object-cover transition duration-300 group-hover:scale-110"
-                  />
-                  <span className="pointer-events-none absolute inset-0 flex items-end bg-gradient-to-t from-black/80 via-black/10 to-transparent p-1.5 opacity-0 transition group-hover:opacity-100">
-                    <span className="text-[10px] font-bold leading-tight text-white line-clamp-2">{g.title}</span>
-                  </span>
-                </Link>
+                  id={g.id}
+                  title={g.title}
+                  slug={g.slug}
+                  thumbnail={g.thumb}
+                  category={g.category}
+                  priority={idx < 12}
+                />
               ))}
             </div>
 
@@ -261,7 +234,7 @@ export default async function CategoryPage({ params }: PageProps<"/category/[slu
               </div>
             </nav>
 
-            <PokiFooter totalGames={games.length} />
+            <Footer totalGames={games.length} />
           </div>
         </div>
       </main>

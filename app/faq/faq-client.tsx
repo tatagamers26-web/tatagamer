@@ -16,7 +16,7 @@ export type FAQCategory = {
 };
 
 export function FAQClient({ data }: { data: FAQCategory[] }) {
-  const [activeCategory, setActiveCategory] = useState<string>(data[0].id);
+  const [activeCategory, setActiveCategory] = useState<string>(data?.[0]?.id || "");
   const [openItems, setOpenItems] = useState<Record<string, boolean>>({
     "playing-games-0": true, // First question open by default
   });

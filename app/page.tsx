@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getCategories, getGames, searchGames, type Game } from "@/lib/games";
+import { getCategories, getGames, searchGames, categorySlug, type Game } from "@/lib/games";
 import { SearchDialog } from "./search-dialog";
 import { Icon } from "./ui-icon";
 import { CAT_ICON, SITE_NAME } from "./seo";
-import { PokiFooter } from "./footer";
-import { categorySlug } from "./category/[slug]/page";
+import { Footer } from "@/components/Footer";
+import { RecentlyPlayed } from "@/components/RecentlyPlayed";
 
 const PER_PAGE = 60;
 // Poki-style bento: fixed 100px cells, dense flow, tiles span 1-3 cells.
@@ -13,18 +13,6 @@ const SPANS = [3, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 3, 1, 1, 2, 1, 1, 1, 1, 2, 1, 1,
 const FEATURED_POOL = 60;
 const CELL = 100;
 const GAP = 17;
-// Sections that must span the whole grid width, so every section edge lines up.
-const FULL_ROW = { gridColumn: "1 / -1" } as const;
-
-
-function href(q: string, cat: string, page: number) {
-  const p = new URLSearchParams();
-  if (q) p.set("q", q);
-  if (cat) p.set("cat", cat);
-  if (page > 1) p.set("page", String(page));
-  const s = p.toString();
-  return s ? `/?${s}` : "/";
-}
 
 function pickRandom<T>(items: T[], n: number): T[] {
   const copy = [...items];
@@ -35,7 +23,7 @@ function pickRandom<T>(items: T[], n: number): T[] {
   return copy.slice(0, n);
 }
 
-function Tile({ game, span }: { game: Game; span: number }) {
+function Tile({ game, span, priority = false }: { game: Game; span: number; priority?: boolean }) {
   return (
     <Link
       href={`/game/${game.slug}`}
@@ -46,6 +34,8 @@ function Tile({ game, span }: { game: Game; span: number }) {
         src={game.thumb}
         alt={game.title}
         fill
+        loading={priority ? undefined : "lazy"}
+        priority={priority}
         sizes={`${span * (CELL + GAP)}px`}
         className="object-cover transition duration-300 group-hover:scale-110"
       />
@@ -58,7 +48,11 @@ function Tile({ game, span }: { game: Game; span: number }) {
   );
 }
 
-export default async function Home({ searchParams }: PageProps<"/">) {
+interface HomePageProps {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}
+
+export default async function Home({ searchParams }: HomePageProps) {
   const sp = await searchParams;
   const q = (typeof sp.q === "string" ? sp.q : "").trim().toLowerCase();
   const cat = typeof sp.cat === "string" ? sp.cat : "";
@@ -133,8 +127,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           </div>
         </div>
 
-        {tiles.map(({ game, span }) => (
-          <Tile key={game.id} game={game} span={span} />
+        {tiles.map(({ game, span }, idx) => (
+          <Tile key={game.id} game={game} span={span} priority={idx < 12} />
         ))}
 
         {categories.map((c) => {
@@ -142,18 +136,16 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           return (
             <Link key={c} href={active ? "/" : `/category/${categorySlug(c)}`} className="group">
               <span
-                className={`flex h-[var(--cell)] flex-col items-center justify-center gap-1.5 rounded-[20px] px-1 text-center shadow-[0_6px_10px_rgba(6,55,59,0.18)] transition duration-200 group-hover:-translate-y-1 group-hover:shadow-[0_10px_16px_rgba(6,55,59,0.24)] ${
-                  active ? "bg-teal-500" : "bg-white"
-                }`}
+                className={`flex h-[var(--cell)] flex-col items-center justify-center gap-1.5 rounded-[20px] px-1 text-center shadow-[0_6px_10px_rgba(6,55,59,0.18)] transition duration-200 group-hover:-translate-y-1 group-hover:shadow-[0_10px_16px_rgba(6,55,59,0.24)] ${active ? "bg-teal-500" : "bg-white"
+                  }`}
               >
                 <Icon
                   name={CAT_ICON[c] ?? "joystick"}
                   className={`h-8 w-8 ${active ? "text-white" : "text-teal-950"}`}
                 />
                 <span
-                  className={`text-[11px] font-bold uppercase leading-tight ${
-                    active ? "text-white" : "text-teal-600"
-                  }`}
+                  className={`text-[11px] font-bold uppercase leading-tight ${active ? "text-white" : "text-teal-600"
+                    }`}
                 >
                   {c}
                 </span>
@@ -164,6 +156,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
         {/* Full width prose, category navigation, and footer section aligned with grid */}
         <div style={{ gridColumn: "1 / -1" }} className="flex flex-col gap-[var(--grid-gap)] w-full my-[var(--grid-gap)] pb-8">
+          {/* Recently Played carousel - displays after game grid if player has history */}
+          <RecentlyPlayed />
+
           {/* Editorial content. Original copy — required for AdSense approval. */}
           <article className="w-full rounded-[24px] bg-white p-5 sm:p-8 shadow-sm">
             <h1 className="text-2xl font-bold text-teal-950">
@@ -272,7 +267,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             </div>
           </nav>
 
-          <PokiFooter totalGames={games.length} />
+          <Footer totalGames={games.length} />
         </div>
       </main>
     </div>

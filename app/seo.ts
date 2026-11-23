@@ -3,13 +3,15 @@ export const SITE_TAGLINE = "Free online games on tata games-play now!";
 
 /**
  * Absolute site origin, used for canonical URLs, sitemap and structured data.
- * Set NEXT_PUBLIC_SITE_URL to the live domain before deploying — the fallback is
- * only correct in local development.
+ * Defaults to https://tatagamer.com for production indexing and SEO.
  */
 export function siteUrl(): string {
-  let raw = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").trim();
+  let raw = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://tatagamer.com").trim();
+  if (!raw || (raw.includes("localhost") && process.env.NODE_ENV === "production")) {
+    raw = "https://tatagamer.com";
+  }
   if (!raw) {
-    raw = "http://localhost:3000";
+    raw = "https://tatagamer.com";
   }
   if (!/^https?:\/\//i.test(raw)) {
     raw = `https://${raw}`;
@@ -18,7 +20,7 @@ export function siteUrl(): string {
     const url = new URL(raw);
     return url.origin;
   } catch {
-    return "http://localhost:3000";
+    return "https://tatagamer.com";
   }
 }
 

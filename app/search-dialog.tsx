@@ -24,14 +24,11 @@ export function SearchDialog({ popular }: { popular: SearchGame[] }) {
   const term = query.trim();
 
   useEffect(() => {
-    if (!term) {
-      setResults([]);
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
+    if (!term) return;
+
     const controller = new AbortController();
     const timer = setTimeout(async () => {
+      setLoading(true);
       try {
         const res = await fetch(`/api/search?q=${encodeURIComponent(term)}`, {
           signal: controller.signal,
@@ -72,7 +69,10 @@ export function SearchDialog({ popular }: { popular: SearchGame[] }) {
 
       <dialog
         ref={ref}
-        onClose={() => setQuery("")}
+        onClose={() => {
+          setQuery("");
+          setResults([]);
+        }}
         onKeyDown={(e) => {
           // Native Esc-to-close proved unreliable here: <input type="search">
           // swallows the first Escape to clear itself, and the dialog's cancel
@@ -101,7 +101,13 @@ export function SearchDialog({ popular }: { popular: SearchGame[] }) {
             type="search"
             name="q"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              const val = e.target.value;
+              setQuery(val);
+              if (!val.trim()) {
+                setResults([]);
+              }
+            }}
             autoFocus
             autoComplete="off"
             placeholder="What games are you looking for?"

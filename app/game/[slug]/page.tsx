@@ -3,14 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
-import { getCategories, getGame, getGameBySlug, getGames } from "@/lib/games";
+import { getCategories, getGame, getGameBySlug, getGames, categorySlug } from "@/lib/games";
 import { Icon } from "../../ui-icon";
 import { CAT_ICON, SITE_NAME, siteUrl } from "../../seo";
-import { Player } from "./player";
-import { PokiFooter } from "../../footer";
+import { GameContainer } from "@/components/GameContainer";
+import { Footer } from "@/components/Footer";
 import { SearchDialog } from "../../search-dialog";
 import { AdUnit, AdLeaderboard } from "../../ad-unit";
-import { categorySlug } from "../../category/[slug]/page";
 
 const SIDEBAR = 17;
 const MORE = 24;
@@ -117,43 +116,51 @@ async function resolve(slug: string) {
   return { game: undefined, redirectTo: null };
 }
 
+interface GamePageProps {
+  params: Promise<{ slug: string }>;
+  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
+}
+
 export async function generateMetadata({
   params,
-}: PageProps<"/game/[slug]">): Promise<Metadata> {
+}: GamePageProps): Promise<Metadata> {
   const { slug } = await params;
   const { game } = await resolve(slug);
   if (!game) return { title: "Game not found" };
 
+  const objective = getGameObjective(game.category);
+  const cleanDesc = game.description.trim().replace(/\s+/g, " ");
   const description =
-    game.description.trim().slice(0, 155) ||
-    `Play ${game.title} free in your browser on ${SITE_NAME}. No download, no install.`;
-  const url = `/game/${game.slug}`;
+    cleanDesc.length > 20
+      ? `${cleanDesc.slice(0, 140)}... Play this thrilling ${game.category} game online for free on ${SITE_NAME}.`
+      : `Play ${game.title} online for free on ${SITE_NAME}. Experience engaging ${game.category} gameplay, ${objective.brief}. No download or installation required.`;
+  const url = `${siteUrl()}/game/${game.slug}`;
 
   return {
-    title: `${game.title} | Play Free Online`,
+    title: `${game.title} - Play Online for Free on TataGamer`,
     description,
-    keywords: [game.title, game.category, ...game.tags.split(",").map((t) => t.trim())]
+    keywords: [game.title, `${game.category} games`, "online games", "free browser games", ...game.tags.split(",").map((t) => t.trim())]
       .filter(Boolean)
       .slice(0, 12),
     alternates: { canonical: url },
     openGraph: {
       type: "website",
       url,
-      title: `${game.title} | Play Free Online | ${SITE_NAME}`,
+      title: `${game.title} - Play Online for Free on TataGamer`,
       description,
       siteName: SITE_NAME,
-      images: [{ url: game.thumb, width: 512, height: 384, alt: game.title }],
+      images: [{ url: game.thumb, width: 512, height: 384, alt: `${game.title} thumbnail` }],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${game.title} | Play Free Online`,
+      title: `${game.title} - Play Online for Free on TataGamer`,
       description,
       images: [game.thumb],
     },
   };
 }
 
-export default async function GamePage({ params }: PageProps<"/game/[slug]">) {
+export default async function GamePage({ params }: GamePageProps) {
   const { slug } = await params;
   const { game, redirectTo } = await resolve(slug);
   if (redirectTo) permanentRedirect(redirectTo);
@@ -176,14 +183,16 @@ export default async function GamePage({ params }: PageProps<"/game/[slug]">) {
     "@context": "https://schema.org",
     "@type": "VideoGame",
     name: game.title,
-    description: game.description || `Play ${game.title} free online.`,
+    description:
+      game.description?.trim() ||
+      `Play ${game.title} online for free on ${SITE_NAME}. Instant browser play, no download required.`,
     url: `${siteUrl()}/game/${game.slug}`,
     image: game.thumb,
     genre: game.category,
     keywords: game.tags,
     playMode: "SinglePlayer",
     applicationCategory: "Game",
-    operatingSystem: "Any (web browser)",
+    operatingSystem: "WebBrowser",
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     isAccessibleForFree: true,
   };
@@ -288,7 +297,14 @@ export default async function GamePage({ params }: PageProps<"/game/[slug]">) {
         <div className="game-player flex items-start gap-[var(--grid-gap)]">
           {/* Player fills all remaining width */}
           <div className="flex-1 min-w-0 self-stretch">
-            <Player url={game.url} title={game.title} thumb={game.thumb} category={game.category} />
+            <GameContainer
+              id={game.id}
+              slug={game.slug}
+              url={game.url}
+              title={game.title}
+              thumb={game.thumb}
+              category={game.category}
+            />
           </div>
 
           {/* AD SLOT 4: Right of game box — 160×600 Wide Skyscraper
@@ -316,14 +332,22 @@ export default async function GamePage({ params }: PageProps<"/game/[slug]">) {
         </div>
 
         {/* ── Sidebar thumbnails (same-category) ────────────────────────── */}
-        {sidebar.map((g) => (
+        {sidebar.map((g, idx) => (
           <Link
             key={g.id}
             href={`/game/${g.slug}`}
             title={g.title}
             className="group relative overflow-hidden rounded-2xl shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
           >
-            <Image src={g.thumb} alt={g.title} fill sizes="120px" className="object-cover transition duration-300 group-hover:scale-110" />
+            <Image
+              src={g.thumb}
+              alt={g.title}
+              fill
+              sizes="120px"
+              loading={idx < 6 ? undefined : "lazy"}
+              priority={idx < 6}
+              className="object-cover transition duration-300 group-hover:scale-110"
+            />
           </Link>
         ))}
 
@@ -335,7 +359,14 @@ export default async function GamePage({ params }: PageProps<"/game/[slug]">) {
             title={g.title}
             className="group relative overflow-hidden rounded-2xl shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
           >
-            <Image src={g.thumb} alt={g.title} fill sizes="120px" className="object-cover transition duration-300 group-hover:scale-110" />
+            <Image
+              src={g.thumb}
+              alt={g.title}
+              fill
+              sizes="120px"
+              loading="lazy"
+              className="object-cover transition duration-300 group-hover:scale-110"
+            />
           </Link>
         ))}
 
@@ -343,9 +374,8 @@ export default async function GamePage({ params }: PageProps<"/game/[slug]">) {
         {categories.map((c) => (
           <Link key={c} href={`/category/${categorySlug(c)}`} className="group">
             <span
-              className={`flex h-[var(--cell)] flex-col items-center justify-center gap-1.5 rounded-[20px] px-1 text-center shadow-[0_6px_10px_rgba(6,55,59,0.18)] transition duration-200 group-hover:-translate-y-1 group-hover:shadow-[0_10px_16px_rgba(6,55,59,0.24)] ${
-                c === game.category ? "bg-teal-500" : "bg-white"
-              }`}
+              className={`flex h-[var(--cell)] flex-col items-center justify-center gap-1.5 rounded-[20px] px-1 text-center shadow-[0_6px_10px_rgba(6,55,59,0.18)] transition duration-200 group-hover:-translate-y-1 group-hover:shadow-[0_10px_16px_rgba(6,55,59,0.24)] ${c === game.category ? "bg-teal-500" : "bg-white"
+                }`}
             >
               <Icon name={CAT_ICON[c] ?? "joystick"} className={`h-8 w-8 ${c === game.category ? "text-white" : "text-teal-950"}`} />
               <span className={`text-[11px] font-bold uppercase leading-tight ${c === game.category ? "text-white" : "text-teal-600"}`}>
@@ -369,6 +399,15 @@ export default async function GamePage({ params }: PageProps<"/game/[slug]">) {
             </h1>
 
             <div className="mt-4 space-y-4 text-base leading-relaxed text-zinc-600">
+              {game.description && (
+                <div className="rounded-2xl bg-teal-50/50 p-4 sm:p-5 border border-teal-100/70 text-zinc-700 leading-relaxed">
+                  <h2 className="text-sm font-extrabold uppercase tracking-wider text-teal-800 mb-1.5">
+                    Game Overview
+                  </h2>
+                  <p>{game.description}</p>
+                </div>
+              )}
+
               <p>
                 {game.title} is an exciting online {categoryName} game where players can {objective.main}. The game combines simple controls with engaging gameplay, making it easy to get started while still providing challenges as you progress. Players need to use their skills, timing, and strategy to complete objectives and achieve better results.
               </p>
@@ -396,6 +435,14 @@ export default async function GamePage({ params }: PageProps<"/game/[slug]">) {
               </p>
 
               <h2 className="pt-2 text-xl font-bold text-teal-950">How to Play {game.title}</h2>
+              {game.instructions ? (
+                <div className="rounded-2xl bg-amber-50/50 p-4 sm:p-5 border border-amber-100/70 text-zinc-700 leading-relaxed">
+                  <h3 className="text-sm font-extrabold uppercase tracking-wider text-amber-900 mb-1.5">
+                    Official Gameplay Instructions
+                  </h3>
+                  <p className="whitespace-pre-line">{game.instructions}</p>
+                </div>
+              ) : null}
               <p>Getting started with {game.title} is simple:</p>
               <ul className="space-y-2 pl-5 list-disc">
                 <li>Open the game and wait for it to load completely.</li>
@@ -467,9 +514,22 @@ export default async function GamePage({ params }: PageProps<"/game/[slug]">) {
               </p>
 
               {game.tags && (
-                <p className="pt-2 text-sm text-zinc-500">
-                  <span className="font-semibold text-teal-950">Tags: </span>{game.tags}
-                </p>
+                <div className="pt-3">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">
+                    Popular Tags
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    {game.tags.split(",").map((t) => t.trim()).filter(Boolean).map((tag) => (
+                      <Link
+                        key={tag}
+                        href={`/?q=${encodeURIComponent(tag)}`}
+                        className="rounded-lg bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-700 hover:bg-teal-100 hover:text-teal-900 transition-colors"
+                      >
+                        #{tag}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
               )}
             </div>
           </article>
@@ -489,7 +549,7 @@ export default async function GamePage({ params }: PageProps<"/game/[slug]">) {
               Google AdSense spec: 728×90 / 320×100 ────────────────────── */}
           <AdLeaderboard />
 
-          <PokiFooter totalGames={games.length} />
+          <Footer totalGames={games.length} />
         </div>
       </main>
     </div>

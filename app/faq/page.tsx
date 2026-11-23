@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { PokiFooter } from "../footer";
+import { Footer } from "@/components/Footer";
 import { Icon } from "../ui-icon";
-import { SITE_NAME, siteUrl } from "../seo";
+import { SITE_NAME } from "../seo";
 import { FAQClient } from "./faq-client";
 
 const OG_IMAGE = "/og-default.png";
@@ -295,7 +295,7 @@ export default function FAQPage() {
       </main>
 
       {/* Footer */}
-      <PokiFooter />
+      <Footer />
     </div>
   );
 }
