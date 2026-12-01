@@ -180,13 +180,29 @@ async function notifyIndexNow(urls: string[]): Promise<void> {
   }
 }
 
+async function fetchFeedWithRetry(url: string, attempts = 3): Promise<Response> {
+  let lastError: unknown;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+      if (res.ok) return res;
+      lastError = new Error(`Feed failed: ${res.status}`);
+    } catch (err) {
+      lastError = err;
+    }
+    if (i < attempts - 1) {
+      await new Promise((r) => setTimeout(r, 750 * (i + 1)));
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error("Feed failed");
+}
+
 async function fetchGames(): Promise<Game[]> {
   // Do not pass `cache: "no-store"` so Next.js ISR static caching works cleanly;
   // catalog freshness is managed by module-level TTL + route `revalidate = 3600`.
-  const res = await fetch(FEED);
-  if (!res.ok) throw new Error(`Feed failed: ${res.status}`);
+  const feedResponse = await fetchFeedWithRetry(FEED);
   const syncIso = new Date().toISOString();
-  const parsed = normalize(await res.json(), syncIso);
+  const parsed = normalize(await feedResponse.json(), syncIso);
 
   const hadPrevious = knownGames.size > 0;
   const changedUrls: string[] = [];

@@ -6,13 +6,16 @@ import { buildCategoryMetadata, CategoryPageView } from "@/components/CategoryPa
 
 export const revalidate = 3600;
 
+const PRE_RENDER_MAX_PAGE = 2;
+
 export async function generateStaticParams() {
   const [cats, counts] = await Promise.all([getCategories(), getCategoryCounts()]);
   const params: { slug: string; page: string }[] = [];
   for (const c of cats) {
     const slug = categorySlug(c);
     const totalPages = Math.max(1, Math.ceil((counts[c] ?? 0) / CATEGORY_PER_PAGE));
-    for (let p = 2; p <= totalPages; p++) {
+    const maxPreRender = Math.min(totalPages, PRE_RENDER_MAX_PAGE);
+    for (let p = 2; p <= maxPreRender; p++) {
       params.push({ slug, page: String(p) });
     }
   }

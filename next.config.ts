@@ -8,6 +8,13 @@ const PUBLIC_CACHE_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  experimental: {
+    cpus: 1,
+    memoryBasedWorkersCount: true,
+    webpackMemoryOptimizations: true,
+    staticGenerationMaxConcurrency: 4,
+    staticGenerationRetryCount: 2,
+  },
   images: {
     remotePatterns: [{ protocol: "https", hostname: "img.gamemonetize.com" }],
   },
