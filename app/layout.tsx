@@ -2,12 +2,11 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
-import { SITE_NAME, SITE_TAGLINE, siteUrl } from "./seo";
+import { OG_IMAGE, SITE_DISAMBIGUATION, SITE_NAME, SITE_TAGLINE, siteUrl } from "@/lib/seo";
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
   viewportFit: "cover",
   themeColor: "#4fdfe8",
 };
@@ -23,8 +22,6 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
   display: "swap",
 });
-
-const OG_IMAGE = "/og-default.png";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -62,8 +59,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: OG_IMAGE,
-        width: 1200,
-        height: 630,
+        width: 1024,
+        height: 1024,
         alt: `${SITE_NAME} | Play Free Browser Games`,
       },
     ],
@@ -92,16 +89,18 @@ interface RootLayoutProps {
 }
 
 export default function RootLayout({ children }: RootLayoutProps) {
+  const origin = siteUrl();
+
   const websiteLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: SITE_NAME,
-    url: siteUrl(),
+    url: origin,
     potentialAction: {
       "@type": "SearchAction",
       target: {
         "@type": "EntryPoint",
-        urlTemplate: `${siteUrl()}/?q={search_term_string}`,
+        urlTemplate: `${origin}/?q={search_term_string}`,
       },
       "query-input": "required name=search_term_string",
     },
@@ -111,9 +110,11 @@ export default function RootLayout({ children }: RootLayoutProps) {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: SITE_NAME,
-    url: siteUrl(),
-    logo: `${siteUrl()}/logo.png`,
+    description: SITE_DISAMBIGUATION,
+    url: origin,
+    logo: `${origin}/logo.png`,
     sameAs: [
+      "https://x.com/tatagamer",
       "https://www.tiktok.com/@tatagamer",
       "https://www.instagram.com/tatagamer",
       "https://www.youtube.com/@tatagamer",
@@ -142,7 +143,9 @@ export default function RootLayout({ children }: RootLayoutProps) {
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify([websiteLd, orgLd]) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify([websiteLd, orgLd]).replace(/</g, "\\u003c"),
+          }}
         />
         {/* Google Tag Manager */}
         <Script
@@ -179,9 +182,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <noscript>
           <iframe
             src="https://www.googletagmanager.com/ns.html?id=GTM-MBW4GMPD"
+            title="Google Tag Manager"
             height="0"
             width="0"
-            style={{ display: "none", visibility: "hidden" }}
+            className="hidden invisible"
           />
         </noscript>
         {children}

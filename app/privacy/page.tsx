@@ -3,28 +3,28 @@ import Image from "next/image";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { Icon } from "../ui-icon";
-import { SITE_NAME } from "../seo";
+import { OG_IMAGE, SITE_NAME } from "@/lib/seo";
 import { PrivacyClient } from "./privacy-client";
 
-const OG_IMAGE = "/og-default.png";
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: `Privacy Center & Policy - ${SITE_NAME}`,
+  title: "Privacy Center & Policy",
   description:
     "Learn about how TataGamer protects your privacy, uses cookies, complies with COPPA, GDPR, and CCPA, and manages non-personal technical telemetry.",
   alternates: { canonical: "/privacy" },
   openGraph: {
-    title: `Privacy Center & Policy - ${SITE_NAME}`,
+    title: `Privacy Center & Policy | ${SITE_NAME}`,
     description:
       "Learn about how TataGamer protects your privacy, uses cookies, complies with COPPA, GDPR, and CCPA.",
     url: "/privacy",
     siteName: SITE_NAME,
     type: "website",
-    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: `${SITE_NAME} Privacy Policy` }],
+    images: [{ url: OG_IMAGE, width: 1024, height: 1024, alt: `${SITE_NAME} Privacy Policy` }],
   },
   twitter: {
     card: "summary_large_image",
-    title: `Privacy Center & Policy - ${SITE_NAME}`,
+    title: `Privacy Center & Policy | ${SITE_NAME}`,
     description: "Your privacy is important to us. Learn how TataGamer keeps your data safe.",
     images: [OG_IMAGE],
   },
@@ -37,7 +37,7 @@ export default function PrivacyPage() {
       <header className="py-4 flex items-center justify-between mb-4">
         {/* Brand Tile & Title */}
         <div className="flex items-center gap-4">
-          <div className="flex h-[var(--cell)] w-[var(--cell)] flex-col items-center justify-center gap-1.5 rounded-[20px] bg-white shadow-[0_6px_10px_rgba(6,55,59,0.18)]">
+          <div className="flex h-(--cell) w-(--cell) flex-col items-center justify-center gap-1.5 rounded-[20px] bg-white shadow-[0_6px_10px_rgba(6,55,59,0.18)]">
             <Link
               href="/"
               className="group flex flex-col items-center justify-center"
@@ -46,10 +46,10 @@ export default function PrivacyPage() {
               <Image
                 src="/logo.png"
                 alt={SITE_NAME}
-                width={52}
-                height={52}
+                width={322}
+                height={318}
                 className="h-11 sm:h-12 w-auto object-contain transition-transform group-hover:scale-105"
-                priority
+                preload
               />
             </Link>
             <Link
@@ -146,7 +146,7 @@ export default function PrivacyPage() {
         <PrivacyClient />
 
         {/* Detailed Legal Privacy Policy Document (Google AdSense & Search Compliant) */}
-        <article className="max-w-4xl mx-auto mt-14 bg-white rounded-[32px] p-8 sm:p-12 shadow-lg text-[#06373b] leading-relaxed">
+        <article className="max-w-4xl mx-auto mt-14 bg-white rounded-4xl p-8 sm:p-12 shadow-lg text-[#06373b] leading-relaxed">
           <header className="border-b border-zinc-100 pb-6 mb-8">
             <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
               Official Privacy Policy

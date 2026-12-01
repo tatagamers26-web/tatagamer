@@ -3,28 +3,28 @@ import Image from "next/image";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { Icon } from "../ui-icon";
-import { SITE_NAME } from "../seo";
+import { OG_IMAGE, SITE_DISAMBIGUATION, SITE_NAME } from "@/lib/seo";
 import { FAQClient } from "./faq-client";
 
-const OG_IMAGE = "/og-default.png";
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: `Frequently Asked Questions | ${SITE_NAME}`,
+  title: "Frequently Asked Questions",
   description:
     "Find clear answers to common questions about playing free browser games on TataGamer, device support, safety, privacy, ad-free options, and game publishing.",
   alternates: { canonical: "/faq" },
   openGraph: {
-    title: `Frequently Asked Questions - ${SITE_NAME}`,
+    title: `Frequently Asked Questions | ${SITE_NAME}`,
     description:
       "Find clear answers to common questions about playing free browser games on TataGamer, device support, safety, privacy, ad-free options, and game publishing.",
     url: "/faq",
     siteName: SITE_NAME,
     type: "website",
-    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: `${SITE_NAME} FAQ` }],
+    images: [{ url: OG_IMAGE, width: 1024, height: 1024, alt: `${SITE_NAME} FAQ` }],
   },
   twitter: {
     card: "summary_large_image",
-    title: `Frequently Asked Questions - ${SITE_NAME}`,
+    title: `Frequently Asked Questions | ${SITE_NAME}`,
     description: "Get answers to all your questions about playing games on TataGamer.",
     images: [OG_IMAGE],
   },
@@ -210,13 +210,15 @@ export default function FAQPage() {
     <div className="mx-auto w-full max-w-[1854px] px-2.5">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqSchema).replace(/</g, "\\u003c"),
+        }}
       />
 
       {/* Brand Header Navigation */}
       <header className="py-4 flex items-center justify-between border-b border-white/20 mb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-[var(--cell)] w-[var(--cell)] flex-col items-center justify-center gap-1.5 rounded-[20px] bg-white shadow-[0_6px_10px_rgba(6,55,59,0.18)]">
+          <div className="flex h-(--cell) w-(--cell) flex-col items-center justify-center gap-1.5 rounded-[20px] bg-white shadow-[0_6px_10px_rgba(6,55,59,0.18)]">
             <Link
               href="/"
               className="group flex flex-col items-center justify-center"
@@ -225,10 +227,10 @@ export default function FAQPage() {
               <Image
                 src="/logo.png"
                 alt={SITE_NAME}
-                width={52}
-                height={52}
+                width={322}
+                height={318}
                 className="h-11 sm:h-12 w-auto object-contain transition-transform group-hover:scale-105"
-                priority
+                preload
               />
             </Link>
             <Link
@@ -262,6 +264,9 @@ export default function FAQPage() {
           </h1>
           <p className="mt-3 text-sm sm:text-base text-teal-950/80 font-medium">
             Everything you need to know about playing games, device compatibility, privacy, safety, and publishing on {SITE_NAME}.
+          </p>
+          <p className="mt-4 rounded-2xl border border-teal-200 bg-white/90 px-4 py-3 text-xs sm:text-sm font-semibold text-[#06373b] shadow-xs">
+            {SITE_DISAMBIGUATION}
           </p>
         </div>
 

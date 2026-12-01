@@ -1,21 +1,39 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export function PrivacyClient() {
   const [analyticsCookies, setAnalyticsCookies] = useState(true);
   const [adCookies, setAdCookies] = useState(true);
   const [savedStatus, setSavedStatus] = useState<string | null>(null);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
   const handleSavePreferences = () => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+    }
     setSavedStatus("Your privacy preferences have been updated!");
-    setTimeout(() => setSavedStatus(null), 3000);
+    timerRef.current = window.setTimeout(() => {
+      setSavedStatus(null);
+      timerRef.current = null;
+    }, 3000);
   };
 
   return (
     <div className="max-w-4xl mx-auto flex flex-col gap-6">
       {/* Cookie Settings Box */}
-      <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-md border border-zinc-100">
+      <div
+        id="cookie-settings"
+        className="scroll-mt-8 bg-white rounded-[28px] p-6 sm:p-8 shadow-md border border-zinc-100"
+      >
         <div className="flex items-center justify-between border-b border-zinc-100 pb-4 mb-5">
           <div>
             <h2 className="text-lg font-extrabold text-[#06373b]">
@@ -63,9 +81,10 @@ export function PrivacyClient() {
                 type="checkbox"
                 checked={analyticsCookies}
                 onChange={(e) => setAnalyticsCookies(e.target.checked)}
+                aria-label="Toggle performance telemetry and analytics cookies"
                 className="sr-only peer"
               />
-              <div className="w-11 h-6 bg-zinc-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#009cff]"></div>
+              <div className="w-11 h-6 bg-zinc-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#009cff]"></div>
             </label>
           </div>
 
@@ -84,9 +103,10 @@ export function PrivacyClient() {
                 type="checkbox"
                 checked={adCookies}
                 onChange={(e) => setAdCookies(e.target.checked)}
+                aria-label="Toggle contextual and advertising cookies"
                 className="sr-only peer"
               />
-              <div className="w-11 h-6 bg-zinc-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#009cff]"></div>
+              <div className="w-11 h-6 bg-zinc-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#009cff]"></div>
             </label>
           </div>
         </div>

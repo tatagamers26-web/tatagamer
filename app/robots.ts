@@ -1,6 +1,22 @@
 import type { MetadataRoute } from "next";
 
-import { siteUrl, isAllowCrawl } from "./seo";
+import { siteUrl, isAllowCrawl } from "@/lib/seo";
+
+const DISALLOWED_PATHS = ["/api/", "/*?q=", "/*?page=", "/*?cat=", "/*?cat=*&page="];
+
+const ALLOWED_BOTS = [
+  "Googlebot",
+  "Bingbot",
+  "Mediapartners-Google",
+  "GPTBot",
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "PerplexityBot",
+  "ClaudeBot",
+  "anthropic-ai",
+  "Google-Extended",
+  "*",
+];
 
 export default function robots(): MetadataRoute.Robots {
   const crawlAllow = isAllowCrawl();
@@ -14,21 +30,15 @@ export default function robots(): MetadataRoute.Robots {
     };
   }
 
+  const origin = siteUrl();
+
   return {
-    rules: [
-      {
-        userAgent: "*",
-        allow: "/",
-        // Filtered and paginated views are the same games in a different order —
-        // keep crawl budget on the game pages themselves.
-        disallow: ["/api/", "/*?q=", "/*?page=", "/*?cat=", "/*?cat=*&page="],
-      },
-      {
-        userAgent: "Mediapartners-Google",
-        allow: "/",
-      },
-    ],
-    sitemap: `${siteUrl()}/sitemap.xml`,
-    host: siteUrl(),
+    rules: ALLOWED_BOTS.map((userAgent) => ({
+      userAgent,
+      allow: "/",
+      disallow: DISALLOWED_PATHS,
+    })),
+    sitemap: `${origin}/sitemap.xml`,
+    host: new URL(origin).host,
   };
 }

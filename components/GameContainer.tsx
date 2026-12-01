@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import Image from "next/image";
 import { saveRecentGame } from "@/utils/storage";
 
@@ -147,8 +147,8 @@ export function GameContainer({
       onBlur={() => setIsHoveredOrFocused(false)}
       className={`group relative w-full overflow-hidden bg-slate-950 outline-none transition-all duration-300 ${
         isFullscreen
-          ? "fixed inset-0 z-[999999] h-screen w-screen rounded-none"
-          : "aspect-video max-h-[85vh] rounded-[24px] shadow-[0_8px_24px_rgba(6,55,59,0.18)]"
+          ? "fixed inset-0 z-999999 h-screen w-screen rounded-none"
+          : "aspect-video max-h-[85vh] rounded-3xl shadow-[0_8px_24px_rgba(6,55,59,0.18)]"
       } ${className}`}
       aria-label={`Interactive player for ${title}`}
     >
@@ -163,7 +163,7 @@ export function GameContainer({
                 fill
                 sizes="96px"
                 className="object-cover opacity-80"
-                priority
+                loading="eager"
               />
             </div>
           )}

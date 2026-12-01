@@ -73,8 +73,8 @@ export function GameCard({
           alt={title}
           width={width}
           height={height}
-          loading={priority ? undefined : "lazy"}
-          priority={priority}
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : undefined}
           sizes={span && span > 1 ? "(max-width: 640px) 200px, 320px" : "(max-width: 640px) 100px, 160px"}
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
         />
@@ -112,7 +112,7 @@ export function GameCard({
         </button>
 
         {/* Gradient Title Overlay on Hover */}
-        <div className="pointer-events-none absolute inset-0 flex items-end bg-gradient-to-t from-black/85 via-black/20 to-transparent p-2.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+        <div className="pointer-events-none absolute inset-0 flex items-end bg-linear-to-t from-black/85 via-black/20 to-transparent p-2.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
           <div className="w-full truncate text-left">
             <p className={`font-bold leading-tight text-white drop-shadow-sm ${span && span > 1 ? "text-sm" : "text-xs"}`}>
               {title}

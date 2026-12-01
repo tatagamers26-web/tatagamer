@@ -2,6 +2,12 @@
 
 import { useEffect } from "react";
 
+declare global {
+  interface Window {
+    adsbygoogle?: Record<string, unknown>[];
+  }
+}
+
 type AdVariant =
   | "leaderboard"     // 728×90
   | "mobile-banner"   // 320×100
@@ -34,7 +40,6 @@ export function AdUnit({ variant, slotId, fill = false, className = "" }: AdUnit
   useEffect(() => {
     if (slotId && typeof window !== "undefined") {
       try {
-        // @ts-expect-error AdSense global push
         (window.adsbygoogle = window.adsbygoogle || []).push({});
       } catch (err) {
         console.error("AdSense error:", err);

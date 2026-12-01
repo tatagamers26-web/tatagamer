@@ -3,10 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { Icon } from "../ui-icon";
-import { SITE_NAME } from "../seo";
+import { OG_IMAGE, SITE_NAME } from "@/lib/seo";
+
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: `Terms of Service | ${SITE_NAME}`,
+  title: "Terms of Service",
   description:
     "Read the Terms of Service for TataGamer. Understand your rights, acceptable use policies, intellectual property, and guidelines for playing free browser games.",
   alternates: { canonical: "/terms" },
@@ -16,7 +18,7 @@ export const metadata: Metadata = {
     url: "/terms",
     siteName: SITE_NAME,
     type: "website",
-    images: [{ url: "/og-default.png", width: 1200, height: 630, alt: `${SITE_NAME} Terms of Service` }],
+    images: [{ url: OG_IMAGE, width: 1024, height: 1024, alt: `${SITE_NAME} Terms of Service` }],
   },
 };
 
@@ -26,15 +28,15 @@ export default function TermsPage() {
       {/* Top Header */}
       <header className="py-4 flex items-center justify-between mb-4">
         <div className="flex items-center gap-4">
-          <div className="flex h-[var(--cell)] w-[var(--cell)] flex-col items-center justify-center gap-1.5 rounded-[20px] bg-white shadow-[0_6px_10px_rgba(6,55,59,0.18)]">
+          <div className="flex h-(--cell) w-(--cell) flex-col items-center justify-center gap-1.5 rounded-[20px] bg-white shadow-[0_6px_10px_rgba(6,55,59,0.18)]">
             <Link href="/" className="group flex flex-col items-center justify-center" aria-label={SITE_NAME}>
               <Image
                 src="/logo.png"
                 alt={SITE_NAME}
-                width={52}
-                height={52}
+                width={322}
+                height={318}
                 className="h-11 sm:h-12 w-auto object-contain transition-transform group-hover:scale-105"
-                priority
+                preload
               />
             </Link>
             <Link
@@ -60,7 +62,7 @@ export default function TermsPage() {
 
       {/* Main Content */}
       <main className="py-6 sm:py-10 max-w-4xl mx-auto">
-        <article className="bg-white rounded-[32px] p-8 sm:p-12 shadow-sm space-y-8 text-zinc-700 leading-relaxed">
+        <article className="bg-white rounded-4xl p-8 sm:p-12 shadow-sm space-y-8 text-zinc-700 leading-relaxed">
           <header className="border-b border-zinc-100 pb-6 mb-4">
             <h1 className="text-3xl sm:text-4xl font-black text-[#06373b] tracking-tight">
               Terms of Service

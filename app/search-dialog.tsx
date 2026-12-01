@@ -119,7 +119,7 @@ export function SearchDialog({ popular }: { popular: SearchGame[] }) {
           </button>
         </form>
 
-        <h2 className="mb-3 mt-4 sm:mt-6 text-base sm:text-lg font-bold text-teal-950">{heading}</h2>
+        <p className="mb-3 mt-4 sm:mt-6 text-base sm:text-lg font-bold text-teal-950">{heading}</p>
 
         <div className="grid max-h-[50vh] sm:max-h-[60vh] grid-cols-4 gap-2.5 overflow-y-auto sm:grid-cols-6 items-start p-0.5">
           {showing.map((g) => (
@@ -134,6 +134,7 @@ export function SearchDialog({ popular }: { popular: SearchGame[] }) {
                 src={g.thumb}
                 alt={g.title}
                 fill
+                loading="lazy"
                 sizes="(max-width: 640px) 25vw, 15vw"
                 className="object-cover transition duration-200 group-hover:scale-105"
               />

@@ -65,7 +65,7 @@ export function FAQClient({ data }: { data: FAQCategory[] }) {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search questions (e.g. sound, save, app, developers)..."
-            className="w-full pl-12 pr-10 py-3.5 rounded-full bg-white text-sm font-semibold text-[#06373b] placeholder-zinc-400 shadow-md focus:outline-none focus:ring-2 focus:ring-[#009cff] transition-all"
+            className="w-full pl-12 pr-10 py-3.5 rounded-full bg-white text-sm font-semibold text-[#06373b] placeholder:text-zinc-400 shadow-md focus:outline-none focus:ring-2 focus:ring-[#009cff] transition-all"
           />
           {searchQuery && (
             <button
@@ -81,7 +81,7 @@ export function FAQClient({ data }: { data: FAQCategory[] }) {
 
       <div className="flex flex-col lg:flex-row items-start gap-8">
         {/* Left Sticky Category Sidebar */}
-        <aside className="w-full lg:w-72 lg:sticky lg:top-8 shrink-0 bg-white rounded-[24px] p-4 shadow-md">
+        <aside className="w-full lg:w-72 lg:sticky lg:top-8 shrink-0 bg-white rounded-3xl p-4 shadow-md">
           <div className="text-xs font-black uppercase tracking-wider text-slate-400 px-3 py-2">
             Categories
           </div>
@@ -113,9 +113,9 @@ export function FAQClient({ data }: { data: FAQCategory[] }) {
         {/* Right Section: Accordions Grouped by Category */}
         <div className="flex-1 w-full flex flex-col gap-10">
           {filteredData.length === 0 ? (
-            <div className="bg-white rounded-[24px] p-12 text-center shadow-md">
+            <div className="bg-white rounded-3xl p-12 text-center shadow-md">
               <Icon name="search" className="w-12 h-12 text-zinc-300 mx-auto mb-3" />
-              <h3 className="text-lg font-bold text-[#06373b]">No matching questions found</h3>
+              <h2 className="text-lg font-bold text-[#06373b]">No matching questions found</h2>
               <p className="text-xs text-zinc-500 mt-1">
                 Try searching with a different term like &ldquo;save&rdquo;, &ldquo;game&rdquo;, or &ldquo;privacy&rdquo;.
               </p>

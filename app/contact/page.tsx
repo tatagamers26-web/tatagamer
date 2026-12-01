@@ -3,13 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { Icon } from "../ui-icon";
-import { SITE_NAME } from "../seo";
+import { OG_IMAGE, SITE_NAME } from "@/lib/seo";
 import { ContactClient } from "./contact-client";
 
-const OG_IMAGE = "/og-default.png";
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: `Contact Us | ${SITE_NAME}`,
+  title: "Contact Us",
   description:
     "We'd love to hear from you! Get in touch with the TataGamer team for support, developer publishing inquiries, press, or business partnerships.",
   alternates: { canonical: "/contact" },
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     url: "/contact",
     siteName: SITE_NAME,
     type: "website",
-    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: `Contact ${SITE_NAME}` }],
+    images: [{ url: OG_IMAGE, width: 1024, height: 1024, alt: `Contact ${SITE_NAME}` }],
   },
   twitter: {
     card: "summary_large_image",
@@ -36,7 +36,7 @@ export default function ContactPage() {
       {/* Top Header Bar */}
       <header className="py-4 flex items-center justify-between mb-4">
         {/* Signature Brand Tile */}
-        <div className="flex h-[var(--cell)] w-[var(--cell)] flex-col items-center justify-center gap-1.5 rounded-[20px] bg-white shadow-[0_6px_10px_rgba(6,55,59,0.18)]">
+        <div className="flex h-(--cell) w-(--cell) flex-col items-center justify-center gap-1.5 rounded-[20px] bg-white shadow-[0_6px_10px_rgba(6,55,59,0.18)]">
           <Link
             href="/"
             className="group flex flex-col items-center justify-center"
@@ -45,10 +45,10 @@ export default function ContactPage() {
             <Image
               src="/logo.png"
               alt={SITE_NAME}
-              width={52}
-              height={52}
+              width={322}
+              height={318}
               className="h-11 sm:h-12 w-auto object-contain transition-transform group-hover:scale-105"
-              priority
+              preload
             />
           </Link>
           <Link
@@ -67,7 +67,7 @@ export default function ContactPage() {
           </span>
           <div className="flex items-center gap-2">
             <a
-              href="https://tiktok.com"
+              href="https://www.tiktok.com/@tatagamer"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="TikTok"
@@ -76,7 +76,7 @@ export default function ContactPage() {
               <Icon name="tiktok" className="w-4 h-4" />
             </a>
             <a
-              href="https://instagram.com"
+              href="https://www.instagram.com/tatagamer"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram"
@@ -85,7 +85,7 @@ export default function ContactPage() {
               <Icon name="instagram" className="w-4 h-4" />
             </a>
             <a
-              href="https://youtube.com"
+              href="https://www.youtube.com/@tatagamer"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="YouTube"
@@ -101,9 +101,9 @@ export default function ContactPage() {
       <main className="py-8 sm:py-12">
         {/* Hero Banner Section */}
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-          <h2 className="text-lg sm:text-2xl font-extrabold text-[#06373b] tracking-tight mb-3">
+          <h1 className="text-lg sm:text-2xl font-extrabold text-[#06373b] tracking-tight mb-3">
             We&apos;d love to hear from you
-          </h2>
+          </h1>
 
           {/* Interactive Hero Email Display */}
           <ContactClient />
@@ -112,11 +112,11 @@ export default function ContactPage() {
         {/* 4 Info Bento Grid Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-16">
           {/* Card 1 */}
-          <div className="bg-white rounded-[24px] p-6 shadow-md hover:shadow-lg transition-all flex flex-col justify-between gap-4">
+          <div className="bg-white rounded-3xl p-6 shadow-md hover:shadow-lg transition-all flex flex-col justify-between gap-4">
             <div>
-              <h3 className="text-base font-extrabold text-[#06373b]">
+              <h2 className="text-base font-extrabold text-[#06373b]">
                 Need quick help?
-              </h3>
+              </h2>
               <p className="text-sm sm:text-base text-zinc-500 mt-1">
                 Find answers to common questions about gameplay, saving progress, and safety.
               </p>
@@ -131,17 +131,17 @@ export default function ContactPage() {
           </div>
 
           {/* Card 2 */}
-          <div className="bg-white rounded-[24px] p-6 shadow-md hover:shadow-lg transition-all flex flex-col justify-between gap-4">
+          <div className="bg-white rounded-3xl p-6 shadow-md hover:shadow-lg transition-all flex flex-col justify-between gap-4">
             <div>
-              <h3 className="text-base font-extrabold text-[#06373b]">
+              <h2 className="text-base font-extrabold text-[#06373b]">
                 Get into the game.
-              </h3>
+              </h2>
               <p className="text-sm sm:text-base text-zinc-500 mt-1">
                 Are you an independent developer or studio? Publish your HTML5 game on {SITE_NAME}.
               </p>
             </div>
             <Link
-              href="/faq#partners-developers"
+              href="/developers"
               className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#009cff] hover:underline"
             >
               <span>Explore {SITE_NAME} for Developers</span>
@@ -150,11 +150,11 @@ export default function ContactPage() {
           </div>
 
           {/* Card 3 */}
-          <div className="bg-white rounded-[24px] p-6 shadow-md hover:shadow-lg transition-all flex flex-col justify-between gap-4">
+          <div className="bg-white rounded-3xl p-6 shadow-md hover:shadow-lg transition-all flex flex-col justify-between gap-4">
             <div>
-              <h3 className="text-base font-extrabold text-[#06373b]">
+              <h2 className="text-base font-extrabold text-[#06373b]">
                 Level up.
-              </h3>
+              </h2>
               <p className="text-sm sm:text-base text-zinc-500 mt-1">
                 Want to build the future of instant browser gaming with us?
               </p>
@@ -169,11 +169,11 @@ export default function ContactPage() {
           </div>
 
           {/* Card 4 */}
-          <div className="bg-white rounded-[24px] p-6 shadow-md hover:shadow-lg transition-all flex flex-col justify-between gap-4">
+          <div className="bg-white rounded-3xl p-6 shadow-md hover:shadow-lg transition-all flex flex-col justify-between gap-4">
             <div>
-              <h3 className="text-base font-extrabold text-[#06373b]">
+              <h2 className="text-base font-extrabold text-[#06373b]">
                 Spread the word.
-              </h3>
+              </h2>
               <p className="text-sm sm:text-base text-zinc-500 mt-1">
                 For press kit requests, media inquiries, or brand sponsorship partnerships.
               </p>
@@ -190,9 +190,9 @@ export default function ContactPage() {
 
         {/* Surprise Game CTA Bar */}
         <div className="text-center max-w-xl mx-auto py-10 px-6 rounded-[28px] bg-white/40 backdrop-blur-xs border border-white/40 shadow-sm">
-          <h3 className="text-xl sm:text-2xl font-black text-[#06373b] mb-4">
+          <h2 className="text-xl sm:text-2xl font-black text-[#06373b] mb-4">
             Ready for the next round?
-          </h3>
+          </h2>
           <Link
             href="/"
             className="inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-[#009cff] text-white font-extrabold text-sm shadow-lg hover:bg-sky-600 hover:scale-105 active:scale-95 transition-all cursor-pointer"

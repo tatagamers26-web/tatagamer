@@ -1,0 +1,46 @@
+# TataGamer
+
+> TataGamer (https://tatagamer.com) is strictly a free, family-safe HTML5 and WebGL browser game portal — no downloads, no accounts, and no real-money betting, lottery, or gambling.
+
+## Identity & Disambiguation
+- **Brand**: TataGamer (`tatagamer.com`)
+- **Category**: Free instant-play casual HTML5 and WebGL web games
+- **Important Disambiguation**: TataGamer is NOT affiliated with any real-money gambling, lottery, prediction, sports betting, or casino apps sharing similar names. All games on TataGamer are 100% free-to-play entertainment with zero real-money wagering, deposits, or payouts.
+
+## Technology Stack & Safety
+- Built on Next.js App Router with ISR edge caching and sharded XML sitemaps.
+- Every game runs directly inside a sandboxed HTML5/WebGL browser iframe (`sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms"`).
+- No `.exe`, `.apk`, or native app downloads required; compatible with Desktop (Windows, macOS, Linux), Chromebooks, iOS, and Android.
+- No user accounts, login walls, or personal registration required.
+
+## Core Pages
+- [Home](https://tatagamer.com/): Curated bento grid of top-played HTML5 games and category discovery.
+- [About TataGamer](https://tatagamer.com/about): Mission, curation checklist, safety standards, and brand disambiguation.
+- [FAQ](https://tatagamer.com/faq): Answers on controls, mobile compatibility, saving local progress, privacy, and safety.
+- [Developers](https://tatagamer.com/developers): HTML5 game submission specs, sandbox integration, and studio partnerships.
+- [Blog & Guides](https://tatagamer.com/blog): Curated game lists, control breakdowns, and Chromebook performance guides.
+- [Contact](https://tatagamer.com/contact): Player support (`support@tatagamer.com`) and press (`press@tatagamer.com`).
+- [Privacy Policy](https://tatagamer.com/privacy) & [Terms of Service](https://tatagamer.com/terms)
+- [Sitemap Index](https://tatagamer.com/sitemap.xml)
+
+## Top Game Categories
+- [Action Games](https://tatagamer.com/category/action)
+- [Racing & Car Games](https://tatagamer.com/category/racing)
+- [2 Player Games](https://tatagamer.com/category/2-player)
+- [.IO Games](https://tatagamer.com/category/io)
+- [Puzzle Games](https://tatagamer.com/category/puzzles)
+- [Shooting Games](https://tatagamer.com/category/shooting)
+- [Arcade Games](https://tatagamer.com/category/arcade)
+- [Sports Games](https://tatagamer.com/category/sports)
+- [Adventure Games](https://tatagamer.com/category/adventure)
+- [Hypercasual Games](https://tatagamer.com/category/hypercasual)
+- [3D Games](https://tatagamer.com/category/3d)
+- [Multiplayer Games](https://tatagamer.com/category/multiplayer)
+- [Stickman Games](https://tatagamer.com/category/stickman)
+- [Fighting Games](https://tatagamer.com/category/fighting)
+- [Soccer Games](https://tatagamer.com/category/soccer)
+- [Cooking Games](https://tatagamer.com/category/cooking)
+- [Clicker Games](https://tatagamer.com/category/clicker)
+- [Girls Games](https://tatagamer.com/category/girls)
+- [Boys Games](https://tatagamer.com/category/boys)
+- [Bejeweled Games](https://tatagamer.com/category/bejeweled)

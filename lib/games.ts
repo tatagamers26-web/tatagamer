@@ -10,15 +10,17 @@ export type Game = {
   thumb: string;
   width: string;
   height: string;
+  createdAt: string;
+  updatedAt: string;
 };
 
 // Most-played catalog (10,001 games by default). Safe for server RAM and performance.
 // Configure via GAMES_AMOUNT env var if needed.
-// ponytail: per-instance cache; move to KV/edge cache if serverless cold fetches hurt.
 const AMOUNT = process.env.GAMES_AMOUNT || "10000";
 const FEED =
   `https://rss.gamemonetize.com/rssfeed.php?format=json&category=All&type=html5&popularity=mostplayed&company=All&amount=${AMOUNT}`;
 const TTL = 60 * 60 * 1000;
+const DEFAULT_TIMESTAMP = "2026-12-01T00:00:00.000Z";
 
 /** Build a canonical URL-safe slug for a category name. */
 export function categorySlug(name: string): string {
@@ -78,6 +80,15 @@ function decodeEntities(text: string): string {
   });
 }
 
+function parseIsoTimestamp(raw: unknown): string | null {
+  if (typeof raw !== "string" && typeof raw !== "number") return null;
+  const val = String(raw).trim();
+  if (!val) return null;
+  const d = new Date(val);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toISOString();
+}
+
 /**
  * Orders matches so obvious title hits beat tag-only hits. Without this,
  * searching "subway" surfaced "Bike Race Rush" above "Subway Surfers" because
@@ -103,7 +114,7 @@ export function searchGames(games: Game[], query: string): Game[] {
 
 // Feed is an external trust boundary: validate shape, drop entries without a
 // usable id/https url/https thumb, coerce the rest to strings.
-export function normalize(raw: unknown): Game[] {
+export function normalize(raw: unknown, fallbackTimestamp = DEFAULT_TIMESTAMP): Game[] {
   if (!Array.isArray(raw)) throw new Error("Feed returned non-array");
   const games: Game[] = [];
   const taken = new Set<string>();
@@ -117,6 +128,14 @@ export function normalize(raw: unknown): Game[] {
     let slug = slugify(title, id);
     if (taken.has(slug)) slug = `${slug}-${id}`;
     taken.add(slug);
+
+    const createdAt =
+      parseIsoTimestamp(r.createdAt ?? r.created_at ?? r.date ?? r.pubDate) ??
+      fallbackTimestamp;
+    const updatedAt =
+      parseIsoTimestamp(r.updatedAt ?? r.updated_at ?? r.modified ?? r.date ?? r.pubDate) ??
+      createdAt;
+
     games.push({
       id,
       slug,
@@ -129,21 +148,80 @@ export function normalize(raw: unknown): Game[] {
       thumb,
       width: String(r.width ?? "800"),
       height: String(r.height ?? "600"),
+      createdAt,
+      updatedAt,
     });
   }
   if (games.length === 0) throw new Error("Feed empty after validation");
   return games;
 }
 
-let cache: { games: Game[]; at: number } | null = null;
+type KnownRecord = {
+  sig: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+let cache: { games: Game[]; at: number; syncedAt: string } | null = null;
 let inflight: Promise<Game[]> | null = null;
+const knownGames = new Map<string, KnownRecord>();
+
+function gameSignature(g: Game): string {
+  return `${g.title}|${g.description}|${g.instructions}|${g.url}|${g.thumb}|${g.category}`;
+}
+
+async function notifyIndexNow(urls: string[]): Promise<void> {
+  if (!process.env.INDEXNOW_KEY || urls.length === 0) return;
+  try {
+    const { submitIndexNow } = await import("./indexnow");
+    await submitIndexNow(urls);
+  } catch {
+    // Non-blocking best-effort indexing ping
+  }
+}
 
 async function fetchGames(): Promise<Game[]> {
-  const res = await fetch(FEED, { cache: "no-store" });
+  // Do not pass `cache: "no-store"` so Next.js ISR static caching works cleanly;
+  // catalog freshness is managed by module-level TTL + route `revalidate = 3600`.
+  const res = await fetch(FEED);
   if (!res.ok) throw new Error(`Feed failed: ${res.status}`);
-  const games = normalize(await res.json());
-  cache = { games, at: Date.now() };
-  return games;
+  const syncIso = new Date().toISOString();
+  const parsed = normalize(await res.json(), syncIso);
+
+  const hadPrevious = knownGames.size > 0;
+  const changedUrls: string[] = [];
+  const touchedCategories = new Set<string>();
+
+  const enriched = parsed.map((g) => {
+    const sig = gameSignature(g);
+    const prev = knownGames.get(g.id);
+    if (!prev) {
+      knownGames.set(g.id, { sig, createdAt: g.createdAt, updatedAt: g.updatedAt });
+      if (hadPrevious) {
+        changedUrls.push(`/game/${g.slug}`);
+        touchedCategories.add(`/category/${categorySlug(g.category)}`);
+      }
+      return g;
+    }
+
+    if (prev.sig === sig) {
+      return { ...g, createdAt: prev.createdAt, updatedAt: prev.updatedAt };
+    }
+
+    const updatedAt = syncIso;
+    knownGames.set(g.id, { sig, createdAt: prev.createdAt, updatedAt });
+    changedUrls.push(`/game/${g.slug}`);
+    touchedCategories.add(`/category/${categorySlug(g.category)}`);
+    return { ...g, createdAt: prev.createdAt, updatedAt };
+  });
+
+  cache = { games: enriched, at: Date.now(), syncedAt: syncIso };
+
+  if (hadPrevious && changedUrls.length > 0) {
+    void notifyIndexNow(["/", ...touchedCategories, ...changedUrls]);
+  }
+
+  return enriched;
 }
 
 export function getGames(): Promise<Game[]> {
@@ -171,4 +249,22 @@ export async function getGameBySlug(slug: string): Promise<Game | undefined> {
 
 export async function getCategories(): Promise<string[]> {
   return [...new Set((await getGames()).map((g) => g.category))].sort();
+}
+
+export async function getCategoryCounts(gamesList?: Game[]): Promise<Record<string, number>> {
+  const games = gamesList ?? (await getGames());
+  const counts: Record<string, number> = {};
+  for (const g of games) {
+    counts[g.category] = (counts[g.category] ?? 0) + 1;
+  }
+  return counts;
+}
+
+export function getCatalogLastModified(games: Game[]): string {
+  if (cache?.syncedAt) return cache.syncedAt;
+  let latest = DEFAULT_TIMESTAMP;
+  for (const g of games) {
+    if (g.updatedAt > latest) latest = g.updatedAt;
+  }
+  return latest;
 }

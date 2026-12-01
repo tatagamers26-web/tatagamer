@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useSyncExternalStore, useRef } from "react";
+import { useSyncExternalStore, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { getRecentGames, subscribeRecent, type RecentGame } from "@/utils/storage";
@@ -42,7 +42,7 @@ export function RecentlyPlayed() {
   return (
     <section
       aria-label="Recently Played Games"
-      className="w-full rounded-[24px] bg-white p-4 sm:p-6 shadow-sm"
+      className="w-full rounded-3xl bg-white p-4 sm:p-6 shadow-sm"
     >
       {/* Header bar with controls */}
       <div className="mb-2.5 flex items-center justify-between">
@@ -63,9 +63,9 @@ export function RecentlyPlayed() {
               <polyline points="12 6 12 12 16 14" />
             </svg>
           </div>
-          <h2 className="text-sm sm:text-base font-bold text-teal-950">
+          <p className="text-sm sm:text-base font-bold text-teal-950">
             Recently Played
-          </h2>
+          </p>
           <span className="rounded-full bg-teal-100 px-2 py-0.5 text-xs font-semibold text-teal-800">
             {games.length}
           </span>
@@ -117,13 +117,13 @@ export function RecentlyPlayed() {
       {/* Horizontal Swipeable Carousel */}
       <div
         ref={scrollContainerRef}
-        className="flex gap-3 overflow-x-auto pb-1.5 pt-1 scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex gap-3 overflow-x-auto pb-1.5 pt-1 scroll-smooth [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden"
       >
         {games.map((game) => (
           <Link
             key={game.id}
             href={`/game/${game.slug}`}
-            className="group relative flex-shrink-0 w-28 sm:w-32 overflow-hidden rounded-xl bg-zinc-100 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
+            className="group relative shrink-0 w-28 sm:w-32 overflow-hidden rounded-xl bg-zinc-100 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
           >
             <div className="relative aspect-square w-full overflow-hidden bg-slate-900">
               <Image

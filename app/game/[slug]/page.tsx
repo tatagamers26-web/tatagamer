@@ -3,28 +3,39 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
-import { getCategories, getGame, getGameBySlug, getGames, categorySlug } from "@/lib/games";
-import { Icon } from "../../ui-icon";
-import { CAT_ICON, SITE_NAME, siteUrl } from "../../seo";
+import {
+  categorySlug,
+  getCategories,
+  getCategoryCounts,
+  getGame,
+  getGameBySlug,
+  getGames,
+  type Game,
+} from "@/lib/games";
+import {
+  analyzeGameAttributes,
+  buildGameDescription,
+  buildGameTitle,
+  CAT_ICON,
+  SITE_NAME,
+  siteUrl,
+} from "@/lib/seo";
+import { Icon } from "@/app/ui-icon";
 import { GameContainer } from "@/components/GameContainer";
+import { GameCard } from "@/components/GameCard";
 import { Footer } from "@/components/Footer";
-import { SearchDialog } from "../../search-dialog";
-import { AdUnit, AdLeaderboard } from "../../ad-unit";
+import { SearchDialog } from "@/app/search-dialog";
+import { AdUnit, AdLeaderboard } from "@/app/ad-unit";
+
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  const games = await getGames();
+  return games.slice(0, 50).map((g) => ({ slug: g.slug }));
+}
 
 const SIDEBAR = 17;
-const MORE = 24;
-
-function getCategoryName(category: string): string {
-  const cat = category.trim().toLowerCase();
-  if (cat === "puzzles") return "puzzle";
-  return cat;
-}
-
-function getCategoryFeature(category: string): string {
-  const cat = category.trim();
-  if (cat.toLowerCase() === "puzzles") return "Puzzle";
-  return cat;
-}
+const RELATED_GRID = 12;
 
 function getGameObjective(category: string): { main: string; brief: string } {
   const cat = category.trim().toLowerCase();
@@ -42,68 +53,105 @@ function getGameObjective(category: string): { main: string; brief: string } {
     case "puzzles":
     case "puzzle":
       return {
-        main: "solve clever puzzles, exercise their logic, and unlock increasingly challenging levels",
-        brief: "solve engaging puzzles, test their problem-solving skills, and complete each level",
+        main: "solve clever puzzles, exercise logic, and unlock increasingly challenging levels",
+        brief: "solve engaging puzzles, test problem-solving skills, and complete each level",
       };
     case "adventure":
       return {
-        main: "explore exciting worlds, overcome unexpected obstacles, and complete rewarding quests",
+        main: "explore exciting worlds, overcome unexpected obstacles, and complete quests",
         brief: "embark on exciting quests, navigate dangerous obstacles, and reach new areas",
       };
     case "arcade":
       return {
-        main: "enjoy classic fast-paced action, test their quick reflexes, and set new high scores",
-        brief: "test their quick reflexes, avoid hazards, and achieve the highest score possible",
+        main: "enjoy classic fast-paced action, test quick reflexes, and set new high scores",
+        brief: "test quick reflexes, avoid hazards, and achieve the highest score possible",
       };
     case "shooting":
       return {
-        main: "test their aim, defeat incoming targets, and survive action-packed combat encounters",
-        brief: "aim with precision, eliminate hostile targets, and survive intense combat encounters",
+        main: "test your aim, defeat incoming targets, and survive action-packed combat",
+        brief: "aim with precision, eliminate hostile targets, and survive intense encounters",
       };
     case "hypercasual":
       return {
-        main: "jump straight into quick, addictive gameplay, test their reflexes, and beat their high score",
-        brief: "enjoy instant, addictive gameplay and test their timing to beat high scores",
+        main: "jump straight into quick, addictive gameplay, test timing, and beat high scores",
+        brief: "enjoy instant, addictive gameplay and test timing to beat high scores",
       };
     case "sports":
     case "soccer":
       return {
-        main: "showcase their athletic skills, outsmart rivals, and score game-winning points",
-        brief: "compete in athletic matchups, make decisive plays, and lead their team to victory",
+        main: "showcase athletic skills, outsmart rivals, and score game-winning points",
+        brief: "compete in athletic matchups, make decisive plays, and win the match",
       };
     case "fighting":
       return {
-        main: "master powerful combat moves, counter enemy attacks, and emerge victorious in battle",
-        brief: "battle tough opponents, unleash powerful combinations, and win the match",
+        main: "master combat moves, counter enemy attacks, and emerge victorious in battle",
+        brief: "battle tough opponents, unleash combinations, and win the match",
       };
     case "cooking":
       return {
-        main: "prepare delicious recipes, manage their kitchen efficiently, and delight hungry customers",
+        main: "prepare delicious recipes, manage your kitchen efficiently, and serve customers",
         brief: "cook tasty dishes, follow recipe steps, and manage time to serve customers",
       };
     case "clicker":
       return {
-        main: "tap their way to success, unlock exciting upgrades, and maximize their progression",
-        brief: "tap to collect resources, unlock powerful upgrades, and maximize their progress",
+        main: "tap to gather resources, unlock upgrades, and maximize progression",
+        brief: "tap to collect resources, unlock powerful upgrades, and maximize progress",
       };
     case "multiplayer":
     case "2 player":
     case ".io":
       return {
-        main: "compete against other players, climb the leaderboards, and dominate the game arena",
-        brief: "challenge other players, test their competitive skills, and climb the leaderboard",
+        main: "compete against other players, climb leaderboards, and dominate the arena",
+        brief: "challenge other players, test competitive skills, and climb the leaderboard",
       };
     case "3d":
       return {
-        main: "navigate immersive 3D environments, conquer tricky obstacles, and complete exciting missions",
+        main: "navigate immersive 3D environments, conquer tricky obstacles, and complete missions",
         brief: "explore dynamic 3D environments, overcome obstacles, and achieve top results",
       };
     default:
       return {
-        main: "test their skills, overcome tricky obstacles, and complete exciting challenges",
-        brief: "test their skills, complete engaging objectives, and aim for the top score",
+        main: "test your skills, overcome tricky obstacles, and complete exciting challenges",
+        brief: "test skills, complete engaging objectives, and aim for the top score",
       };
   }
+}
+
+function pickRelatedGames(current: Game, allGames: Game[], excludeIds: Set<string>, limit: number): Game[] {
+  const currentTags = new Set(
+    current.tags
+      .split(",")
+      .map((t) => t.trim().toLowerCase())
+      .filter(Boolean)
+  );
+
+  const candidates = allGames.filter((g) => g.category === current.category && g.id !== current.id);
+  const scored = candidates.map((g, idx) => {
+    const tags = g.tags
+      .split(",")
+      .map((t) => t.trim().toLowerCase())
+      .filter(Boolean);
+    let overlap = 0;
+    for (const t of tags) {
+      if (currentTags.has(t)) overlap += 1;
+    }
+    const notInSidebar = excludeIds.has(g.id) ? 0 : 1;
+    return { g, score: overlap * 10 + notInSidebar, idx };
+  });
+
+  scored.sort((a, b) => b.score - a.score || a.idx - b.idx);
+  return scored.slice(0, limit).map((s) => s.g);
+}
+
+function formatUpdatedDate(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "Recently updated";
+  return d.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 async function resolve(slug: string) {
@@ -118,7 +166,6 @@ async function resolve(slug: string) {
 
 interface GamePageProps {
   params: Promise<{ slug: string }>;
-  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
 export async function generateMetadata({
@@ -128,32 +175,35 @@ export async function generateMetadata({
   const { game } = await resolve(slug);
   if (!game) return { title: "Game not found" };
 
-  const objective = getGameObjective(game.category);
-  const cleanDesc = game.description.trim().replace(/\s+/g, " ");
-  const description =
-    cleanDesc.length > 20
-      ? `${cleanDesc.slice(0, 140)}... Play this thrilling ${game.category} game online for free on ${SITE_NAME}.`
-      : `Play ${game.title} online for free on ${SITE_NAME}. Experience engaging ${game.category} gameplay, ${objective.brief}. No download or installation required.`;
+  const title = buildGameTitle(game.title);
+  const fullTitle = `${title} | ${SITE_NAME}`;
+  const description = buildGameDescription(game);
   const url = `${siteUrl()}/game/${game.slug}`;
 
   return {
-    title: `${game.title} - Play Online for Free on TataGamer`,
+    title,
     description,
-    keywords: [game.title, `${game.category} games`, "online games", "free browser games", ...game.tags.split(",").map((t) => t.trim())]
+    keywords: [
+      game.title,
+      `${game.category} games`,
+      "online games",
+      "free browser games",
+      ...game.tags.split(",").map((t) => t.trim()),
+    ]
       .filter(Boolean)
       .slice(0, 12),
     alternates: { canonical: url },
     openGraph: {
       type: "website",
       url,
-      title: `${game.title} - Play Online for Free on TataGamer`,
+      title: fullTitle,
       description,
       siteName: SITE_NAME,
       images: [{ url: game.thumb, width: 512, height: 384, alt: `${game.title} thumbnail` }],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${game.title} - Play Online for Free on TataGamer`,
+      title: fullTitle,
       description,
       images: [game.thumb],
     },
@@ -167,32 +217,83 @@ export default async function GamePage({ params }: GamePageProps) {
   if (!game) notFound();
 
   const [games, categories] = await Promise.all([getGames(), getCategories()]);
+  const categoryCounts = await getCategoryCounts(games);
   const sameCategory = games.filter((g) => g.category === game.category && g.id !== game.id);
   const sidebar = sameCategory.slice(0, SIDEBAR);
-  const more = sameCategory.slice(SIDEBAR, SIDEBAR + MORE);
+  const sidebarIds = new Set(sidebar.map((g) => g.id));
+  const relatedGames = pickRelatedGames(game, games, sidebarIds, RELATED_GRID);
 
   const searchPopular = games
     .slice(0, 12)
     .map((g) => ({ id: g.id, slug: g.slug, title: g.title, thumb: g.thumb }));
 
-  const categoryName = getCategoryName(game.category);
-  const categoryFeature = getCategoryFeature(game.category);
+  const attrs = analyzeGameAttributes(game);
   const objective = getGameObjective(game.category);
+  const tagList = game.tags
+    .split(",")
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .slice(0, 10);
 
-  const jsonLd = {
+  const cleanDesc = game.description.replace(/\s+/g, " ").trim();
+  const introSummary =
+    cleanDesc.length > 40
+      ? `${cleanDesc} Play ${game.title} directly in your browser on ${SITE_NAME} for free — no downloads, installs, or sign-up needed.`
+      : `${game.title} is a free ${attrs.genreLabel} browser game where players ${objective.brief}. Launch it instantly on ${SITE_NAME} with zero downloads or registration.`;
+
+  const faqs = [
+    {
+      q: `What is ${game.title}?`,
+      a:
+        cleanDesc.length > 30
+          ? `${game.title} is a free online ${attrs.genreLabel} game on ${SITE_NAME}. ${cleanDesc}`
+          : `${game.title} is an online ${attrs.genreLabel} browser game where players ${objective.brief}.`,
+    },
+    {
+      q: `How do I play ${game.title}?`,
+      a: game.instructions.trim()
+        ? `${game.instructions.trim()} Supported inputs include ${attrs.controlsSummary.toLowerCase()}.`
+        : `Click play to launch ${game.title} inside your browser on ${SITE_NAME}, then use ${attrs.controlsSummary.toLowerCase()} to follow the on-screen objectives.`,
+    },
+    {
+      q: `Can I play ${game.title} on mobile or Chromebook?`,
+      a: attrs.supportsTouch
+        ? `Yes. ${game.title} supports touch controls and runs directly in mobile browsers on iOS and Android, as well as Chromebooks, Windows PC, and macOS.`
+        : `${game.title} is built primarily for desktop and Chromebook play using ${attrs.controlsSummary.toLowerCase()}. For the smoothest experience, launch it on a laptop or desktop browser.`,
+    },
+    {
+      q: `Is ${game.title} single player or multiplayer?`,
+      a:
+        attrs.playMode === "MultiPlayer"
+          ? `${game.title} supports ${attrs.playModeLabel.toLowerCase()} gameplay so you can compete with or play alongside others right in your browser.`
+          : `${game.title} is a ${attrs.playModeLabel.toLowerCase()} ${attrs.genreLabel} game you can enjoy at your own pace with local progress saved in your browser.`,
+    },
+    {
+      q: `Is ${game.title} free and safe without downloads?`,
+      a: `Yes. ${game.title} is 100% free to play on ${SITE_NAME} inside a sandboxed HTML5/WebGL browser frame with no .exe/.apk downloads, no accounts, and no real-money wagering.`,
+    },
+  ];
+
+  const origin = siteUrl();
+  const catSlug = categorySlug(game.category);
+  const categoryLookup = new Map(categories.map((c) => [c.toLowerCase(), categorySlug(c)]));
+
+  const videoGameLd = {
     "@context": "https://schema.org",
     "@type": "VideoGame",
     name: game.title,
-    description:
-      game.description?.trim() ||
-      `Play ${game.title} online for free on ${SITE_NAME}. Instant browser play, no download required.`,
-    url: `${siteUrl()}/game/${game.slug}`,
+    description: cleanDesc || introSummary,
+    url: `${origin}/game/${game.slug}`,
     image: game.thumb,
     genre: game.category,
     keywords: game.tags,
-    playMode: "SinglePlayer",
+    playMode: attrs.playMode,
+    gamePlatform: attrs.supportsTouch
+      ? ["Web Browser", "Desktop", "Chromebook", "Mobile"]
+      : ["Web Browser", "Desktop", "Chromebook"],
     applicationCategory: "Game",
-    operatingSystem: "WebBrowser",
+    operatingSystem: "Any (Web Browser)",
+    dateModified: game.updatedAt,
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     isAccessibleForFree: true,
   };
@@ -201,76 +302,47 @@ export default async function GamePage({ params }: GamePageProps) {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: siteUrl() },
+      { "@type": "ListItem", position: 1, name: "Home", item: origin },
       {
         "@type": "ListItem",
         position: 2,
         name: `${game.category} Games`,
-        item: `${siteUrl()}/category/${categorySlug(game.category)}`,
+        item: `${origin}/category/${catSlug}`,
       },
-      { "@type": "ListItem", position: 3, name: game.title },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: game.title,
+        item: `${origin}/game/${game.slug}`,
+      },
     ],
   };
 
   const faqLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: [
-      {
-        "@type": "Question",
-        name: `What is ${game.title}?`,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `${game.title} is an online ${categoryName} game where players can ${objective.brief}.`,
-        },
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.a,
       },
-      {
-        "@type": "Question",
-        name: `How do I play ${game.title}?`,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `Open the game on TataGamer, start the game, and use the available keyboard, mouse, or touch controls to play. Follow the objectives shown in the game to progress.`,
-        },
-      },
-      {
-        "@type": "Question",
-        name: `Is ${game.title} free to play?`,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `Yes. ${game.title} is available to play online on TataGamer without requiring a separate game installation.`,
-        },
-      },
-      {
-        "@type": "Question",
-        name: `Can I play ${game.title} on mobile?`,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `Mobile compatibility depends on the game. If the game supports touch controls and mobile browsers, you can play it on a compatible smartphone or tablet.`,
-        },
-      },
-      {
-        "@type": "Question",
-        name: `Do I need to download ${game.title}?`,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `No additional download is required when the game is available to play directly through your browser on TataGamer.`,
-        },
-      },
-    ],
+    })),
   };
 
   return (
     <div className="mx-auto w-full max-w-[1854px] px-2.5">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, breadcrumbLd, faqLd]) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([videoGameLd, breadcrumbLd, faqLd]).replace(/</g, "\\u003c"),
+        }}
       />
 
-      {/* Main poki-grid */}
       <main className="poki-grid">
-
-        {/* ── Brand card ─────────────────────────────────────────────────── */}
-        <div className="flex h-[var(--cell)] w-[var(--cell)] flex-col items-center justify-center gap-1.5 rounded-[20px] bg-white shadow-[0_6px_10px_rgba(6,55,59,0.18)]">
+        {/* Brand card */}
+        <div className="flex h-(--cell) w-(--cell) flex-col items-center justify-center gap-1.5 rounded-[20px] bg-white shadow-[0_6px_10px_rgba(6,55,59,0.18)]">
           <Link
             href="/"
             className="group flex flex-col items-center justify-center"
@@ -279,23 +351,26 @@ export default async function GamePage({ params }: GamePageProps) {
             <Image
               src="/logo.png"
               alt={SITE_NAME}
-              width={52}
-              height={52}
+              width={322}
+              height={318}
               className="h-11 sm:h-12 w-auto object-contain transition-transform group-hover:scale-105"
-              priority
+              preload
             />
           </Link>
           <div className="flex gap-1.5">
-            <Link href="/" aria-label="Home" className="grid h-7 w-7 place-items-center rounded-lg bg-zinc-100 text-teal-700 transition hover:bg-teal-100">
+            <Link
+              href="/"
+              aria-label="Home"
+              className="grid h-7 w-7 place-items-center rounded-lg bg-zinc-100 text-teal-700 transition hover:bg-teal-100"
+            >
               <Icon name="home" className="h-4 w-4" />
             </Link>
             <SearchDialog popular={searchPopular} />
           </div>
         </div>
 
-        {/* ── Game player + right-side ad (flex row) ────────────────────────── */}
-        <div className="game-player flex items-start gap-[var(--grid-gap)]">
-          {/* Player fills all remaining width */}
+        {/* Game player + right-side ad */}
+        <div className="game-player flex items-start gap-(--grid-gap)">
           <div className="flex-1 min-w-0 self-stretch">
             <GameContainer
               id={game.id}
@@ -307,31 +382,22 @@ export default async function GamePage({ params }: GamePageProps) {
             />
           </div>
 
-          {/* AD SLOT 4: Right of game box — 160×600 Wide Skyscraper
-              Shown on xl+ (≥1280px) matching the left skyscraper size.
-              Google AdSense spec: 160×600 Wide Skyscraper ────────── */}
           <div className="hidden xl:flex shrink-0 flex-col items-center justify-center h-full">
             <AdUnit variant="skyscraper" />
           </div>
         </div>
 
-        {/* ── AD SLOT 2: Leaderboard directly BELOW the game player
-            Desktop: grid-column 4–end (same span as .game-player)
-            Mobile: full width
-            Google AdSense spec: 728×90 / 320×100 ─────────────────────── */}
+        {/* Below-player leaderboard */}
         <div className="ad-below-player">
           <AdLeaderboard />
         </div>
 
-        {/* ── AD SLOT 1: Left skyscraper — cols 1–2 beside the game player
-            Grid-row 2–8 = same height band as the player (6 rows × 100px)
-            Desktop only; hidden on mobile.
-            Google AdSense spec: 160×600 Wide Skyscraper ───────────────── */}
+        {/* Left skyscraper ad */}
         <div className="ad-skyscraper">
           <AdUnit variant="skyscraper" />
         </div>
 
-        {/* ── Sidebar thumbnails (same-category) ────────────────────────── */}
+        {/* Sidebar thumbnails (same-category) */}
         {sidebar.map((g, idx) => (
           <Link
             key={g.id}
@@ -344,212 +410,276 @@ export default async function GamePage({ params }: GamePageProps) {
               alt={g.title}
               fill
               sizes="120px"
-              loading={idx < 6 ? undefined : "lazy"}
-              priority={idx < 6}
+              loading={idx < 6 ? "eager" : "lazy"}
+              fetchPriority={idx < 3 ? "high" : undefined}
               className="object-cover transition duration-300 group-hover:scale-110"
             />
           </Link>
         ))}
 
-        {/* ── More same-category games ───────────────────────────────────── */}
-        {more.map((g) => (
-          <Link
-            key={g.id}
-            href={`/game/${g.slug}`}
-            title={g.title}
-            className="group relative overflow-hidden rounded-2xl shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
-          >
-            <Image
-              src={g.thumb}
-              alt={g.title}
-              fill
-              sizes="120px"
-              loading="lazy"
-              className="object-cover transition duration-300 group-hover:scale-110"
-            />
-          </Link>
-        ))}
-
-        {/* ── Category pills ─────────────────────────────────────────────── */}
+        {/* Category pills */}
         {categories.map((c) => (
           <Link key={c} href={`/category/${categorySlug(c)}`} className="group">
             <span
-              className={`flex h-[var(--cell)] flex-col items-center justify-center gap-1.5 rounded-[20px] px-1 text-center shadow-[0_6px_10px_rgba(6,55,59,0.18)] transition duration-200 group-hover:-translate-y-1 group-hover:shadow-[0_10px_16px_rgba(6,55,59,0.24)] ${c === game.category ? "bg-teal-500" : "bg-white"
+              className={`flex h-(--cell) flex-col items-center justify-center gap-1.5 rounded-[20px] px-1 text-center shadow-[0_6px_10px_rgba(6,55,59,0.18)] transition duration-200 group-hover:-translate-y-1 group-hover:shadow-[0_10px_16px_rgba(6,55,59,0.24)] ${c === game.category ? "bg-teal-500" : "bg-white"
                 }`}
             >
-              <Icon name={CAT_ICON[c] ?? "joystick"} className={`h-8 w-8 ${c === game.category ? "text-white" : "text-teal-950"}`} />
-              <span className={`text-[11px] font-bold uppercase leading-tight ${c === game.category ? "text-white" : "text-teal-600"}`}>
+              <Icon
+                name={CAT_ICON[c] ?? "joystick"}
+                className={`h-8 w-8 ${c === game.category ? "text-white" : "text-teal-950"}`}
+              />
+              <span
+                className={`text-[11px] font-bold uppercase leading-tight ${c === game.category ? "text-white" : "text-teal-600"
+                  }`}
+              >
                 {c}
               </span>
             </span>
           </Link>
         ))}
 
-        {/* ── Full-width article + footer (spans all grid columns) ──────── */}
-        <div style={{ gridColumn: "1 / -1" }} className="flex flex-col gap-[var(--grid-gap)] w-full my-[var(--grid-gap)] pb-8">
-          <article className="w-full rounded-[24px] bg-white p-5 sm:p-8 shadow-sm">
-            <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-teal-600">
-              <Link href="/" className="hover:underline">{SITE_NAME}</Link>
+        {/* Full-width article + specs + related games + footer */}
+        <div className="col-span-full flex flex-col gap-(--grid-gap) w-full my-(--grid-gap) pb-8">
+          <article className="w-full rounded-3xl bg-white p-5 sm:p-8 shadow-sm">
+            {/* Breadcrumb navigation */}
+            <nav
+              aria-label="Breadcrumb"
+              className="mb-3 flex flex-wrap items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-teal-600"
+            >
+              <Link href="/" className="hover:underline">
+                Home
+              </Link>
               <span aria-hidden="true">›</span>
-              <Link href={`/category/${categorySlug(game.category)}`} className="hover:underline">{game.category}</Link>
+              <Link href={`/category/${catSlug}`} className="hover:underline">
+                {game.category} Games
+              </Link>
+              <span aria-hidden="true">›</span>
+              <span className="text-teal-950">{game.title}</span>
             </nav>
 
             <h1 className="text-2xl sm:text-3xl font-bold text-teal-950">
-              About {game.title}
+              {game.title} — Play Free Online
             </h1>
 
-            <div className="mt-4 space-y-4 text-base leading-relaxed text-zinc-600">
-              {game.description && (
-                <div className="rounded-2xl bg-teal-50/50 p-4 sm:p-5 border border-teal-100/70 text-zinc-700 leading-relaxed">
-                  <h2 className="text-sm font-extrabold uppercase tracking-wider text-teal-800 mb-1.5">
-                    Game Overview
-                  </h2>
-                  <p>{game.description}</p>
+            {/* Answer-first intro summary */}
+            <p className="mt-3 text-base sm:text-lg leading-relaxed text-zinc-700 font-medium">
+              {introSummary}
+            </p>
+
+            <div className="mt-6 space-y-6 text-base leading-relaxed text-zinc-600">
+              <section>
+                <h2 className="text-xl font-bold text-teal-950 mb-2">
+                  About {game.title}
+                </h2>
+                <p>
+                  {game.title} is an instant-play {attrs.genreLabel} browser game where players{" "}
+                  {objective.main}. Designed as a {attrs.playModeLabel.toLowerCase()} experience, it
+                  loads directly inside your browser window with responsive{" "}
+                  {attrs.controlsSummary.toLowerCase()} support.
+                </p>
+              </section>
+
+              {/* Controls & Technical Specs Table */}
+              <section>
+                <h2 className="text-xl font-bold text-teal-950 mb-3">
+                  Controls &amp; Technical Specs
+                </h2>
+                <div className="overflow-x-auto rounded-2xl border border-teal-100">
+                  <table className="w-full border-collapse text-left text-sm sm:text-base">
+                    <tbody className="divide-y divide-zinc-100">
+                      <tr className="bg-teal-50/40">
+                        <th className="w-44 px-4 py-3 font-bold text-teal-950">Category</th>
+                        <td className="px-4 py-3">
+                          <Link
+                            href={`/category/${catSlug}`}
+                            className="font-semibold text-teal-700 hover:underline"
+                          >
+                            {game.category} Games
+                          </Link>
+                        </td>
+                      </tr>
+                      <tr>
+                        <th className="px-4 py-3 font-bold text-teal-950">Play Mode</th>
+                        <td className="px-4 py-3">{attrs.playModeLabel}</td>
+                      </tr>
+                      <tr className="bg-teal-50/40">
+                        <th className="px-4 py-3 font-bold text-teal-950">Input Controls</th>
+                        <td className="px-4 py-3">{attrs.controlsSummary}</td>
+                      </tr>
+                      <tr>
+                        <th className="px-4 py-3 font-bold text-teal-950">Device Support</th>
+                        <td className="px-4 py-3">{attrs.devicesSummary}</td>
+                      </tr>
+                      <tr className="bg-teal-50/40">
+                        <th className="px-4 py-3 font-bold text-teal-950">Technology</th>
+                        <td className="px-4 py-3">{attrs.technology}</td>
+                      </tr>
+                      <tr>
+                        <th className="px-4 py-3 font-bold text-teal-950">Native Aspect</th>
+                        <td className="px-4 py-3">
+                          {game.width} &times; {game.height} (Fullscreen supported)
+                        </td>
+                      </tr>
+                      <tr className="bg-teal-50/40">
+                        <th className="px-4 py-3 font-bold text-teal-950">Price &amp; Access</th>
+                        <td className="px-4 py-3">Free &mdash; No Download or Sign-Up</td>
+                      </tr>
+                      <tr>
+                        <th className="px-4 py-3 font-bold text-teal-950">Catalog Updated</th>
+                        <td className="px-4 py-3">{formatUpdatedDate(game.updatedAt)}</td>
+                      </tr>
+                    </tbody>
+                  </table>
                 </div>
-              )}
+              </section>
 
-              <p>
-                {game.title} is an exciting online {categoryName} game where players can {objective.main}. The game combines simple controls with engaging gameplay, making it easy to get started while still providing challenges as you progress. Players need to use their skills, timing, and strategy to complete objectives and achieve better results.
-              </p>
-
-              <p>
-                During the game, you may need to overcome obstacles, collect items, complete missions, defeat opponents, or reach specific goals depending on the gameplay. Paying attention to your surroundings and learning how the game mechanics work can help you improve your performance.
-              </p>
-
-              <figure className="flex justify-center py-3">
-                <Image src={game.thumb} alt={`${game.title} gameplay`} width={260} height={195} className="rounded-2xl shadow-[0_6px_10px_rgba(6,55,59,0.18)]" />
+              <figure className="flex justify-center py-2">
+                <Image
+                  src={game.thumb}
+                  alt={`${game.title} gameplay`}
+                  width={260}
+                  height={195}
+                  className="rounded-2xl shadow-[0_6px_10px_rgba(6,55,59,0.18)]"
+                />
               </figure>
 
-              {/* ── AD SLOT 3: Medium Rectangle inside article
-                  Google AdSense spec: 300×250 Medium Rectangle ────────── */}
-              <div className="flex justify-center py-2">
+              {/* AD SLOT 3: Medium Rectangle inside article */}
+              <div className="flex justify-center py-1">
                 <AdUnit variant="medium-rect" />
               </div>
 
-              <p>
-                {game.title} is available to play directly in your web browser, so you can start playing without installing additional software. Whether you are looking for a quick game or want to spend more time improving your skills, this {categoryName} game offers an enjoyable browser gaming experience.
-              </p>
+              {/* How to Play */}
+              <section>
+                <h2 className="text-xl font-bold text-teal-950 mb-2">
+                  How to Play {game.title}
+                </h2>
+                {game.instructions ? (
+                  <div className="mb-3 rounded-2xl bg-amber-50/60 p-4 sm:p-5 border border-amber-100 text-zinc-700 leading-relaxed">
+                    <h3 className="text-sm font-extrabold uppercase tracking-wider text-amber-900 mb-1.5">
+                      Official Gameplay Instructions
+                    </h3>
+                    <p className="whitespace-pre-line">{game.instructions}</p>
+                  </div>
+                ) : null}
+                <ul className="space-y-2 pl-5 list-disc">
+                  <li>Click Play inside the game window above to start {game.title} in your browser.</li>
+                  {attrs.supportsTouch && (
+                    <li>
+                      <strong className="text-teal-950">Touch (Mobile &amp; Tablet):</strong> Tap,
+                      drag, or swipe directly on the screen to control gameplay.
+                    </li>
+                  )}
+                  {attrs.supportsMouse && (
+                    <li>
+                      <strong className="text-teal-950">Mouse:</strong> Click, aim, or drag with
+                      your pointer to interact with menus and objects.
+                    </li>
+                  )}
+                  {attrs.supportsKeyboard && (
+                    <li>
+                      <strong className="text-teal-950">Keyboard:</strong> Use Arrow keys or W/A/S/D
+                      for movement and Spacebar/Enter for actions when supported.
+                    </li>
+                  )}
+                  <li>Use the Fullscreen button at the bottom-right of the player for wider visibility.</li>
+                </ul>
+              </section>
 
-              <p>
-                Play {game.title} on {SITE_NAME} and discover more free online games across different categories.
-              </p>
-
-              <h2 className="pt-2 text-xl font-bold text-teal-950">How to Play {game.title}</h2>
-              {game.instructions ? (
-                <div className="rounded-2xl bg-amber-50/50 p-4 sm:p-5 border border-amber-100/70 text-zinc-700 leading-relaxed">
-                  <h3 className="text-sm font-extrabold uppercase tracking-wider text-amber-900 mb-1.5">
-                    Official Gameplay Instructions
-                  </h3>
-                  <p className="whitespace-pre-line">{game.instructions}</p>
+              {/* Dynamic Per-Game FAQs */}
+              <section>
+                <h2 className="text-xl font-bold text-teal-950 mb-3">
+                  Frequently Asked Questions
+                </h2>
+                <div className="space-y-3">
+                  {faqs.map((item) => (
+                    <div key={item.q} className="rounded-2xl border border-zinc-100 bg-zinc-50/60 p-4">
+                      <h3 className="font-bold text-teal-950">{item.q}</h3>
+                      <p className="mt-1 text-zinc-600">{item.a}</p>
+                    </div>
+                  ))}
                 </div>
-              ) : null}
-              <p>Getting started with {game.title} is simple:</p>
-              <ul className="space-y-2 pl-5 list-disc">
-                <li>Open the game and wait for it to load completely.</li>
-                <li>Start the game using the Play or Start button.</li>
-                <li>Use the available controls to move, interact, attack, jump, or perform other actions.</li>
-                <li>Follow the objectives and instructions provided during gameplay.</li>
-                <li>Avoid obstacles and make careful decisions to progress.</li>
-                <li>Complete the level or objective and try to improve your performance.</li>
-              </ul>
+              </section>
 
-              <h2 className="pt-2 text-xl font-bold text-teal-950">Controls</h2>
-              <ul className="space-y-2 pl-5 list-disc">
-                <li><span className="font-semibold text-teal-950">W / A / S / D:</span> Move the character</li>
-                <li><span className="font-semibold text-teal-950">Arrow Keys:</span> Move or navigate</li>
-                <li><span className="font-semibold text-teal-950">Mouse:</span> Select, aim, or interact</li>
-                <li><span className="font-semibold text-teal-950">Spacebar:</span> Jump or perform a special action</li>
-                <li><span className="font-semibold text-teal-950">Enter:</span> Start or confirm</li>
-              </ul>
-              <p className="text-sm text-zinc-500">Note: Controls may vary depending on the game.</p>
+              {/* Related Category Games (internal linking) */}
+              {relatedGames.length > 0 && (
+                <section>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h2 className="text-xl font-bold text-teal-950">
+                      Related {game.category} Games
+                    </h2>
+                    <Link
+                      href={`/category/${catSlug}`}
+                      className="text-sm font-bold text-teal-700 hover:underline"
+                    >
+                      View all {categoryCounts[game.category]?.toLocaleString() ?? ""} {game.category} games &rarr;
+                    </Link>
+                  </div>
+                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
+                    {relatedGames.map((rg) => (
+                      <GameCard
+                        key={rg.id}
+                        id={rg.id}
+                        title={rg.title}
+                        slug={rg.slug}
+                        thumbnail={rg.thumb}
+                        category={rg.category}
+                      />
+                    ))}
+                  </div>
+                </section>
+              )}
 
-              <h2 className="pt-2 text-xl font-bold text-teal-950">Tips &amp; Tricks</h2>
-              <ul className="space-y-2 pl-5 list-disc">
-                <li>Learn the basic controls before attempting difficult challenges.</li>
-                <li>Pay attention to obstacles, enemies, and important objects around you.</li>
-                <li>Use power-ups and special abilities at the right moment.</li>
-                <li>Take your time to understand the game&apos;s mechanics and objectives.</li>
-                <li>Practice regularly to improve your timing, accuracy, and overall performance.</li>
-              </ul>
-
-              <h2 className="pt-2 text-xl font-bold text-teal-950">Game Features</h2>
-              <ul className="space-y-2 pl-5 list-disc">
-                <li>Fun and exciting browser gameplay</li>
-                <li>Simple controls that are easy to learn</li>
-                <li>Challenging gameplay and objectives</li>
-                <li>{categoryFeature} game experience</li>
-                <li>Playable directly in a web browser</li>
-                <li>No additional game installation required</li>
-                <li>Suitable for casual gaming sessions</li>
-                <li>More games available to explore on {SITE_NAME}</li>
-              </ul>
-
-              <h2 className="pt-2 text-xl font-bold text-teal-950">Frequently Asked Questions</h2>
-              <div className="space-y-3">
-                <div>
-                  <h3 className="font-bold text-teal-950">What is {game.title}?</h3>
-                  <p>{game.title} is an online {categoryName} game where players can {objective.brief}.</p>
-                </div>
-                <div>
-                  <h3 className="font-bold text-teal-950">How do I play {game.title}?</h3>
-                  <p>Open the game on {SITE_NAME}, start the game, and use the available keyboard, mouse, or touch controls to play. Follow the objectives shown in the game to progress.</p>
-                </div>
-                <div>
-                  <h3 className="font-bold text-teal-950">Is {game.title} free to play?</h3>
-                  <p>Yes. {game.title} is available to play online on {SITE_NAME} without requiring a separate game installation.</p>
-                </div>
-                <div>
-                  <h3 className="font-bold text-teal-950">Can I play {game.title} on mobile?</h3>
-                  <p>Mobile compatibility depends on the game. If the game supports touch controls and mobile browsers, you can play it on a compatible smartphone or tablet.</p>
-                </div>
-                <div>
-                  <h3 className="font-bold text-teal-950">Do I need to download {game.title}?</h3>
-                  <p>No additional download is required when the game is available to play directly through your browser on {SITE_NAME}.</p>
-                </div>
-              </div>
-
-              <h2 className="pt-2 text-xl font-bold text-teal-950">Related Games</h2>
-              <p>
-                If you enjoyed {game.title}, you can also explore other games on {SITE_NAME}. Discover more {categoryName}, action, racing, puzzle, adventure, and casual games and find your next favorite browser game.
-              </p>
-
-              {game.tags && (
-                <div className="pt-3">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">
-                    Popular Tags
+              {/* Category & Tag Pills */}
+              {(tagList.length > 0 || game.category) && (
+                <div className="pt-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">
+                    Explore Genre &amp; Tags
                   </h3>
                   <div className="flex flex-wrap gap-2">
-                    {game.tags.split(",").map((t) => t.trim()).filter(Boolean).map((tag) => (
-                      <Link
-                        key={tag}
-                        href={`/?q=${encodeURIComponent(tag)}`}
-                        className="rounded-lg bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-700 hover:bg-teal-100 hover:text-teal-900 transition-colors"
-                      >
-                        #{tag}
-                      </Link>
-                    ))}
+                    <Link
+                      href={`/category/${catSlug}`}
+                      className="rounded-lg bg-teal-50 border border-teal-200 px-3 py-1 text-xs font-bold text-teal-800 hover:bg-teal-100 transition-colors"
+                    >
+                      {game.category} Games
+                    </Link>
+                    {tagList.map((tag) => {
+                      const matchedCatSlug = categoryLookup.get(tag.toLowerCase());
+                      const href = matchedCatSlug
+                        ? `/category/${matchedCatSlug}`
+                        : `/?q=${encodeURIComponent(tag)}`;
+                      return (
+                        <Link
+                          key={tag}
+                          href={href}
+                          rel={matchedCatSlug ? undefined : "nofollow"}
+                          className="rounded-lg bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-700 hover:bg-teal-100 hover:text-teal-900 transition-colors"
+                        >
+                          #{tag}
+                        </Link>
+                      );
+                    })}
                   </div>
                 </div>
               )}
             </div>
           </article>
 
-          <nav className="w-full rounded-[24px] bg-white p-5 shadow-sm">
+          <nav aria-label="All Game Categories" className="w-full rounded-3xl bg-white p-5 shadow-sm">
             <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
-              <Link href="/" className="font-semibold text-teal-700 hover:underline">All Games</Link>
+              <Link href="/" className="font-semibold text-teal-700 hover:underline">
+                All Games ({games.length.toLocaleString()})
+              </Link>
               {categories.map((c) => (
                 <Link key={c} href={`/category/${categorySlug(c)}`} className="text-teal-700 hover:underline">
-                  {c} Games
+                  {c} Games ({(categoryCounts[c] ?? 0).toLocaleString()})
                 </Link>
               ))}
             </div>
           </nav>
 
-          {/* ── AD SLOT 5: Leaderboard above footer
-              Google AdSense spec: 728×90 / 320×100 ────────────────────── */}
           <AdLeaderboard />
 
-          <Footer totalGames={games.length} />
+          <Footer totalGames={games.length} categoryCounts={categoryCounts} />
         </div>
       </main>
     </div>
