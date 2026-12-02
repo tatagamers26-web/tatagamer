@@ -379,6 +379,7 @@ export default async function GamePage({ params }: GamePageProps) {
               title={game.title}
               thumb={game.thumb}
               category={game.category}
+              tags={game.tags}
             />
           </div>
 

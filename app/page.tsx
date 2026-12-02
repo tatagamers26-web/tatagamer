@@ -28,12 +28,15 @@ import {
   type SliderSectionData,
 } from "@/components/GameSliderSections";
 
+import {
+  buildBentoTiles,
+  GRID_BIG_SLOTS,
+  GRID_FEATURED_POOL,
+  GRID_PER_PAGE,
+} from "@/lib/grid";
+
 export const revalidate = 3600;
 
-const PER_PAGE = 60;
-// Bento grid: fixed 100px cells, dense flow, tiles span 1-3 cells.
-const SPANS = [3, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 3, 1, 1, 2, 1, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1];
-const FEATURED_POOL = 60;
 const CELL = 100;
 const GAP = 17;
 
@@ -98,26 +101,16 @@ export default async function Home() {
   const categoryCounts = await getCategoryCounts(games);
   const catalogLastMod = getCatalogLastModified(games);
 
-  const bigSlots = SPANS.filter((s) => s > 1).length;
   const featured = pickFeatured(
-    games.slice(0, FEATURED_POOL),
-    bigSlots,
+    games.slice(0, GRID_FEATURED_POOL),
+    GRID_BIG_SLOTS,
     `${catalogLastMod}:${games.length}`
   );
   const featuredIds = new Set(featured.map((g) => g.id));
   const rest = games.filter((g) => !featuredIds.has(g.id));
-  const pageGames = rest.slice(0, PER_PAGE);
+  const pageGames = rest.slice(0, GRID_PER_PAGE);
 
-  const big = [...featured];
-  const small = [...pageGames];
-  const tiles: { game: Game; span: number }[] = [];
-  for (let i = 0; small.length || big.length; i++) {
-    const rawSpan = SPANS[i % SPANS.length];
-    const useBig = rawSpan > 1 && big.length > 0;
-    const game = useBig ? big.shift() : (small.shift() ?? big.shift());
-    if (!game) break;
-    tiles.push({ game, span: useBig ? rawSpan : 1 });
-  }
+  const tiles = buildBentoTiles(featured, pageGames);
 
   const searchPopular = games
     .slice(0, 12)

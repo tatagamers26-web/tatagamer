@@ -2,7 +2,11 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import Image from "next/image";
-import { saveRecentGame } from "@/utils/storage";
+import {
+  saveRecentGame,
+  startPlaySession,
+  updatePlaySessionDuration,
+} from "@/utils/storage";
 
 export interface GameContainerProps {
   id?: string;
@@ -11,6 +15,7 @@ export interface GameContainerProps {
   title: string;
   thumb?: string;
   category?: string;
+  tags?: string;
   className?: string;
 }
 
@@ -41,6 +46,7 @@ export function GameContainer({
   title,
   thumb,
   category,
+  tags,
   className = "",
 }: GameContainerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -50,18 +56,56 @@ export function GameContainer({
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [isHoveredOrFocused, setIsHoveredOrFocused] = useState<boolean>(false);
 
-  // Automatically record this game in player's Recently Played history
+  // Automatically record this game in Recently Played and 7-day activity tracker
   useEffect(() => {
-    if (id && slug) {
-      saveRecentGame({
-        id,
-        title,
-        slug,
-        thumbnail: thumb || "",
-        category,
-      });
-    }
-  }, [id, slug, title, thumb, category]);
+    if (!id || !slug) return;
+
+    saveRecentGame({
+      id,
+      title,
+      slug,
+      thumbnail: thumb || "",
+      category,
+    });
+
+    const sessionId = startPlaySession({ id, category, tags });
+    if (!sessionId) return;
+
+    let accumulatedMs = 0;
+    let visibleSince: number | null =
+      document.visibilityState === "visible" ? Date.now() : null;
+
+    const flushDuration = () => {
+      const now = Date.now();
+      if (visibleSince !== null) {
+        accumulatedMs += Math.max(0, now - visibleSince);
+        visibleSince = document.visibilityState === "visible" ? now : null;
+      }
+      const sec = Math.floor(accumulatedMs / 1000);
+      if (sec > 0) {
+        updatePlaySessionDuration(sessionId, sec);
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        if (visibleSince === null) visibleSince = Date.now();
+      } else {
+        flushDuration();
+      }
+    };
+
+    const intervalId = window.setInterval(flushDuration, 15_000);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("pagehide", flushDuration);
+
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("pagehide", flushDuration);
+      flushDuration();
+    };
+  }, [id, slug, title, thumb, category, tags]);
 
   // Sync fullscreen state with native browser events
   useEffect(() => {
