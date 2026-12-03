@@ -7,6 +7,7 @@ import {
   startPlaySession,
   updatePlaySessionDuration,
 } from "@/utils/storage";
+import { useI18n } from "@/components/i18n/LanguageProvider";
 
 export interface GameContainerProps {
   id?: string;
@@ -49,6 +50,7 @@ export function GameContainer({
   tags,
   className = "",
 }: GameContainerProps) {
+  const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
@@ -216,7 +218,7 @@ export function GameContainer({
           <div className="flex items-center gap-3">
             <div className="h-6 w-6 animate-spin rounded-full border-3 border-teal-400 border-t-transparent" />
             <span className="text-sm font-semibold tracking-wide text-zinc-200">
-              Loading {title}...
+              {t.loadingGame} {title}
             </span>
           </div>
 
@@ -241,7 +243,7 @@ export function GameContainer({
         <button
           type="button"
           onClick={toggleFullscreen}
-          aria-label={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
+          aria-label={isFullscreen ? t.exitFullscreen : t.fullscreen}
           className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-slate-900/80 px-3.5 py-2 text-xs font-semibold text-white shadow-lg backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-slate-900 hover:text-teal-400 active:scale-95"
         >
           {isFullscreen ? (
@@ -262,7 +264,7 @@ export function GameContainer({
                 <path d="M14 10l7-7" />
                 <path d="M3 21l7-7" />
               </svg>
-              <span className="hidden sm:inline">Exit Fullscreen</span>
+              <span className="hidden sm:inline">{t.exitFullscreen}</span>
             </>
           ) : (
             <>
@@ -282,7 +284,7 @@ export function GameContainer({
                 <path d="M21 3l-7 7" />
                 <path d="M3 21l7-7" />
               </svg>
-              <span className="hidden sm:inline">Fullscreen</span>
+              <span className="hidden sm:inline">{t.fullscreen}</span>
             </>
           )}
         </button>

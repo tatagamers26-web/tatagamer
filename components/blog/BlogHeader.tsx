@@ -4,6 +4,8 @@ import { SITE_NAME } from "@/lib/seo";
 import { Icon } from "@/app/ui-icon";
 import { SearchDialog, type SearchGame } from "@/app/search-dialog";
 import { BLOG_CATEGORIES, blogCategorySlug } from "@/lib/blog";
+import { T, TransText } from "@/components/i18n/Trans";
+import { LanguageSelector } from "@/components/i18n/LanguageSelector";
 
 interface BlogHeaderProps {
   activeCategory?: string;
@@ -31,15 +33,16 @@ export function BlogHeader({ activeCategory, popularGames }: BlogHeaderProps) {
                 preload
               />
             </Link>
-            <div className="flex gap-1.5">
+            <div className="flex gap-1">
               <Link
                 href="/"
                 aria-label="Home"
-                className="grid h-7 w-7 place-items-center rounded-lg bg-zinc-100 text-teal-700 transition hover:bg-teal-100"
+                className="grid h-6 w-6 sm:h-7 sm:w-7 place-items-center rounded-lg bg-zinc-100 text-teal-700 transition hover:bg-teal-100"
               >
-                <Icon name="home" className="h-4 w-4" />
+                <Icon name="home" className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </Link>
               <SearchDialog popular={popularGames} />
+              <LanguageSelector variant="icon" />
             </div>
           </div>
 
@@ -48,10 +51,10 @@ export function BlogHeader({ activeCategory, popularGames }: BlogHeaderProps) {
               href="/blog"
               className="text-xl sm:text-2xl font-black text-[#06373b] tracking-tight hover:text-[#009cff] transition-colors"
             >
-              {SITE_NAME} Blog
+              <span translate="no">{SITE_NAME}</span> Blog
             </Link>
             <p className="text-xs sm:text-sm font-semibold text-[#06373b]/80">
-              Game guides, top lists, reviews &amp; browser gaming news
+              <T k="blogTagline" />
             </p>
           </div>
         </div>
@@ -62,13 +65,13 @@ export function BlogHeader({ activeCategory, popularGames }: BlogHeaderProps) {
             href="/blog"
             className="hidden sm:inline-flex items-center px-4 py-2.5 rounded-full bg-white/90 text-[#06373b] font-bold text-xs shadow-sm hover:bg-white transition"
           >
-            All Articles
+            <T k="allArticles" />
           </Link>
           <Link
             href="/"
             className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#009cff] text-white font-extrabold text-xs shadow-md hover:bg-sky-600 transition hover:scale-105 active:scale-95"
           >
-            <span>Play Games</span>
+            <span><T k="playGames" /></span>
             <span aria-hidden="true">&rarr;</span>
           </Link>
         </div>
@@ -84,7 +87,7 @@ export function BlogHeader({ activeCategory, popularGames }: BlogHeaderProps) {
               : "bg-white/90 text-[#06373b] hover:bg-white hover:text-[#009cff]"
           }`}
         >
-          All Stories
+          <T k="allStories" />
         </Link>
         {BLOG_CATEGORIES.map((cat) => {
           const slug = blogCategorySlug(cat);
@@ -99,7 +102,7 @@ export function BlogHeader({ activeCategory, popularGames }: BlogHeaderProps) {
                   : "bg-white/90 text-[#06373b] hover:bg-white hover:text-[#009cff]"
               }`}
             >
-              {cat}
+              <TransText text={cat} />
             </Link>
           );
         })}

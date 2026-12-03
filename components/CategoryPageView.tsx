@@ -23,6 +23,8 @@ import { SearchDialog } from "@/app/search-dialog";
 import { AdLeaderboard } from "@/app/ad-unit";
 import { GameCard } from "@/components/GameCard";
 import { Footer } from "@/components/Footer";
+import { T, TCat, TranslateStaticRegion } from "@/components/i18n/Trans";
+import { LanguageSelector } from "@/components/i18n/LanguageSelector";
 
 function pageHref(slug: string, page: number): string {
   return page <= 1 ? `/category/${slug}` : `/category/${slug}/page/${page}`;
@@ -185,11 +187,12 @@ export async function CategoryPageView({
                   preload
                 />
               </Link>
-              <div className="flex gap-1.5">
-                <Link href="/" aria-label="Home" className="grid h-7 w-7 place-items-center rounded-lg bg-zinc-100 text-teal-700 transition hover:bg-teal-100">
-                  <Icon name="home" className="h-4 w-4" />
+              <div className="flex gap-1">
+                <Link href="/" aria-label="Home" className="grid h-6 w-6 sm:h-7 sm:w-7 place-items-center rounded-lg bg-zinc-100 text-teal-700 transition hover:bg-teal-100">
+                  <Icon name="home" className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 </Link>
                 <SearchDialog popular={searchPopular} />
+                <LanguageSelector variant="icon" />
               </div>
             </div>
           </div>
@@ -206,7 +209,7 @@ export async function CategoryPageView({
                 >
                   <Icon name={CAT_ICON[c] ?? "joystick"} className={`h-8 w-8 ${active ? "text-white" : "text-teal-950"}`} />
                   <span className={`text-[11px] font-bold uppercase leading-tight ${active ? "text-white" : "text-teal-600"}`}>
-                    {c}
+                    <TCat name={c} />
                   </span>
                 </span>
               </Link>
@@ -218,34 +221,36 @@ export async function CategoryPageView({
             {/* Hero strip */}
             <div className="w-full rounded-3xl bg-white p-5 sm:p-8 shadow-sm">
               <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-teal-600">
-                <Link href="/" className="hover:underline">{SITE_NAME}</Link>
+                <Link href="/" className="hover:underline" translate="no">{SITE_NAME}</Link>
                 <span aria-hidden="true">›</span>
                 {page > 1 ? (
                   <>
-                    <Link href={`/category/${slug}`} className="hover:underline">{category} Games</Link>
+                    <Link href={`/category/${slug}`} className="hover:underline"><TCat name={category} /></Link>
                     <span aria-hidden="true">›</span>
                     <span className="text-teal-950">Page {page}</span>
                   </>
                 ) : (
-                  <span className="text-teal-950">{category} Games</span>
+                  <span className="text-teal-950"><TCat name={category} /></span>
                 )}
               </nav>
 
-              <div className="flex items-center gap-3 mb-2">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-100 text-teal-600">
-                  <Icon name={catIcon} className="h-7 w-7" />
-                </span>
-                <h1 className="text-2xl font-bold text-teal-950">
-                  {page > 1
-                    ? `Free ${category} Games - Page ${page} of ${totalPages}`
-                    : `Free ${category} Games - Play Now Online`}
-                </h1>
-              </div>
-              <p className="text-base leading-relaxed text-zinc-600">
-                Showing {start + 1}–{start + pageGames.length} of {count.toLocaleString()} free{" "}
-                {category.toLowerCase()} games you can play instantly in your browser. No download,
-                no account, no install needed. Works on desktop, Chromebook, tablet, and phone.
-              </p>
+              <TranslateStaticRegion>
+                <div className="flex items-center gap-3 mb-2">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-100 text-teal-600">
+                    <Icon name={catIcon} className="h-7 w-7" />
+                  </span>
+                  <h1 className="text-2xl font-bold text-teal-950">
+                    {page > 1
+                      ? `Free ${category} Games - Page ${page} of ${totalPages}`
+                      : `Free ${category} Games - Play Now Online`}
+                  </h1>
+                </div>
+                <p className="text-base leading-relaxed text-zinc-600">
+                  Showing {start + 1}–{start + pageGames.length} of {count.toLocaleString()} free{" "}
+                  {category.toLowerCase()} games you can play instantly in your browser. No download,
+                  no account, no install needed. Works on desktop, Chromebook, tablet, and phone.
+                </p>
+              </TranslateStaticRegion>
             </div>
 
             {/* Game grid (48 games max per page) */}
@@ -333,30 +338,32 @@ export async function CategoryPageView({
 
             {/* Editorial SEO article (120–180 words tailored to category) */}
             <article className="w-full rounded-3xl bg-white p-5 sm:p-8 shadow-sm">
-              <h2 className="text-xl font-bold text-teal-950 mb-4">
-                About {category} Games on {SITE_NAME}
-              </h2>
-              <div className="space-y-3 text-base leading-relaxed text-zinc-600">
-                <p>{editorial.lead}</p>
-                <p>
-                  {editorial.body}{" "}
-                  <Link href="/" className="font-semibold text-teal-700 hover:underline">
-                    Return to the full games catalogue
-                  </Link>
-                  .
-                </p>
-              </div>
+              <TranslateStaticRegion>
+                <h2 className="text-xl font-bold text-teal-950 mb-4">
+                  About {category} Games on <span translate="no">{SITE_NAME}</span>
+                </h2>
+                <div className="space-y-3 text-base leading-relaxed text-zinc-600">
+                  <p>{editorial.lead}</p>
+                  <p>
+                    {editorial.body}{" "}
+                    <Link href="/" className="font-semibold text-teal-700 hover:underline">
+                      Return to the full games catalogue
+                    </Link>
+                    .
+                  </p>
+                </div>
+              </TranslateStaticRegion>
             </article>
 
             {/* Category nav with real counts */}
             <nav aria-label="All Game Categories" className="w-full rounded-3xl bg-white p-5 shadow-sm">
               <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
                 <Link href="/" className="font-semibold text-teal-700 hover:underline">
-                  All Games ({games.length.toLocaleString()})
+                  <T k="allGames" /> ({games.length.toLocaleString()})
                 </Link>
                 {categories.map((c) => (
                   <Link key={c} href={`/category/${categorySlug(c)}`} className="text-teal-700 hover:underline">
-                    {c} Games ({(categoryCounts[c] ?? 0).toLocaleString()})
+                    <TCat name={c} /> ({(categoryCounts[c] ?? 0).toLocaleString()})
                   </Link>
                 ))}
               </div>

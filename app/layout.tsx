@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { OG_IMAGE, SITE_DISAMBIGUATION, SITE_NAME, SITE_TAGLINE, siteUrl } from "@/lib/seo";
+import { LanguageProvider } from "@/components/i18n/LanguageProvider";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -188,7 +189,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             className="hidden invisible"
           />
         </noscript>
-        {children}
+        <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>
   );

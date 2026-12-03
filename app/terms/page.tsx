@@ -4,6 +4,8 @@ import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { Icon } from "../ui-icon";
 import { OG_IMAGE, SITE_NAME } from "@/lib/seo";
+import { TranslateStaticRegion } from "@/components/i18n/Trans";
+import { LanguageSelector } from "@/components/i18n/LanguageSelector";
 
 export const revalidate = 86400;
 
@@ -52,16 +54,20 @@ export default function TermsPage() {
           </span>
         </div>
 
-        <Link
-          href="/"
-          className="px-5 py-2.5 rounded-full bg-white text-[#06373b] font-bold text-xs shadow-md hover:bg-teal-50 transition hover:scale-105 active:scale-95"
-        >
-          Play Games &rarr;
-        </Link>
+        <div className="flex items-center gap-2.5">
+          <LanguageSelector variant="pill" />
+          <Link
+            href="/"
+            className="px-5 py-2.5 rounded-full bg-white text-[#06373b] font-bold text-xs shadow-md hover:bg-teal-50 transition hover:scale-105 active:scale-95"
+          >
+            Play Games &rarr;
+          </Link>
+        </div>
       </header>
 
       {/* Main Content */}
       <main className="py-6 sm:py-10 max-w-4xl mx-auto">
+        <TranslateStaticRegion>
         <article className="bg-white rounded-4xl p-8 sm:p-12 shadow-sm space-y-8 text-zinc-700 leading-relaxed">
           <header className="border-b border-zinc-100 pb-6 mb-4">
             <h1 className="text-3xl sm:text-4xl font-black text-[#06373b] tracking-tight">
@@ -132,6 +138,7 @@ export default function TermsPage() {
             </p>
           </section>
         </article>
+        </TranslateStaticRegion>
       </main>
 
       {/* Footer */}

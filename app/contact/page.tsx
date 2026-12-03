@@ -5,6 +5,8 @@ import { Footer } from "@/components/Footer";
 import { Icon } from "../ui-icon";
 import { OG_IMAGE, SITE_NAME } from "@/lib/seo";
 import { ContactClient } from "./contact-client";
+import { T, TranslateStaticRegion } from "@/components/i18n/Trans";
+import { LanguageSelector } from "@/components/i18n/LanguageSelector";
 
 export const revalidate = 86400;
 
@@ -60,10 +62,11 @@ export default function ContactPage() {
           </Link>
         </div>
 
-        {/* Top Right Social Links */}
-        <div className="flex items-center gap-4">
+        {/* Top Right Language + Social Links */}
+        <div className="flex items-center gap-3 sm:gap-4">
+          <LanguageSelector variant="pill" />
           <span className="hidden sm:inline-block text-xs font-extrabold tracking-wider uppercase text-[#06373b]">
-            Follow us
+            <T k="followUs" />
           </span>
           <div className="flex items-center gap-2">
             <a
@@ -102,7 +105,7 @@ export default function ContactPage() {
         {/* Hero Banner Section */}
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
           <h1 className="text-lg sm:text-2xl font-extrabold text-[#06373b] tracking-tight mb-3">
-            We&apos;d love to hear from you
+            <T k="contactHeading" />
           </h1>
 
           {/* Interactive Hero Email Display */}
@@ -110,6 +113,7 @@ export default function ContactPage() {
         </div>
 
         {/* 4 Info Bento Grid Cards */}
+        <TranslateStaticRegion>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-16">
           {/* Card 1 */}
           <div className="bg-white rounded-3xl p-6 shadow-md hover:shadow-lg transition-all flex flex-col justify-between gap-4">
@@ -200,6 +204,7 @@ export default function ContactPage() {
             Play a surprise game
           </Link>
         </div>
+        </TranslateStaticRegion>
       </main>
 
       {/* Footer */}

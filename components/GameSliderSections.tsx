@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useI18n } from "@/components/i18n/LanguageProvider";
 
 export interface SliderGameItem {
   id: string;
@@ -127,7 +128,17 @@ function FacetedBackdrop({ palette }: { palette: ThemePalette }) {
 }
 
 function SliderRow({ section }: { section: SliderSectionData }) {
+  const { t } = useI18n();
   const trackRef = useRef<HTMLDivElement>(null);
+
+  const localizedTitle =
+    section.theme === "popular"
+      ? t.popularGames
+      : section.theme === "new"
+        ? t.newGames
+        : section.theme === "together"
+          ? t.playTogether
+          : section.title;
   const dragStateRef = useRef<{
     active: boolean;
     startX: number;
@@ -235,7 +246,7 @@ function SliderRow({ section }: { section: SliderSectionData }) {
           >
             <SectionIcon theme={section.theme} />
             <h2 className="text-[18px] sm:text-[22px] font-extrabold tracking-[-0.02em] leading-tight">
-              {section.title}
+              {localizedTitle}
             </h2>
             <svg
               viewBox="0 0 24 24"

@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getCategoryCounts, getGames } from "@/lib/games";
+import { T, TCat } from "@/components/i18n/Trans";
+import { LanguageSelector } from "@/components/i18n/LanguageSelector";
 
 interface CategoryPill {
   name: string;
@@ -64,11 +66,12 @@ export async function Footer({
             <div className="flex items-center justify-between flex-wrap gap-2">
               <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-teal-400 flex items-center gap-2">
                 <span className="inline-block w-2 h-2 rounded-full bg-teal-400 animate-pulse" />
-                Popular Game Categories
+                <T k="footerPopularCategories" />
               </h2>
               {typeof resolvedTotal === "number" && resolvedTotal > 0 && (
                 <span className="text-xs font-semibold text-slate-400">
-                  <strong className="text-slate-200 font-bold">{resolvedTotal.toLocaleString()}</strong> free online titles
+                  <strong className="text-slate-200 font-bold">{resolvedTotal.toLocaleString()}</strong>{" "}
+                  <T k="footerFreeOnlineTitles" />
                 </span>
               )}
             </div>
@@ -83,7 +86,9 @@ export async function Footer({
                     href={`/category/${cat.slug}`}
                     className="group inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/90 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-300 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-500/50 hover:bg-slate-850 hover:text-white"
                   >
-                    <span>{cat.name}</span>
+                    <span>
+                      <TCat name={cat.categoryKey} />
+                    </span>
                     {typeof count === "number" && count > 0 && (
                       <span className="rounded-md bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-teal-400 transition-colors group-hover:bg-teal-500/20 group-hover:text-teal-300">
                         {count.toLocaleString()}
@@ -96,9 +101,7 @@ export async function Footer({
 
             {/* Keyword-Rich SEO Paragraph */}
             <p className="mt-2 text-xs sm:text-sm leading-relaxed text-slate-400/90 max-w-4xl">
-              Play free online games instantly on <strong className="text-slate-200 font-semibold">TataGamer</strong>.
-              Discover high-quality car games, 2-player showdowns, puzzles, and hyper-casual HTML5 games with zero downloads
-              required — strictly free browser entertainment with no real-money gambling or betting.
+              <T k="footerSeoBlurb" />
             </p>
           </div>
         </section>
@@ -200,42 +203,42 @@ export async function Footer({
             {/* Column 2: Top Categories */}
             <div className="flex flex-col gap-3">
               <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white">
-                Top Categories
+                <T k="footerColExplore" />
               </h3>
               <ul className="flex flex-col gap-2.5 text-sm font-medium">
                 <li>
                   <Link href="/category/racing" className="hover:text-teal-400 transition-colors flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-orange-400" />
-                    Car &amp; Racing Games
+                    <TCat name="Racing" />
                   </Link>
                 </li>
                 <li>
                   <Link href="/category/2-player" className="hover:text-teal-400 transition-colors flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
-                    2 Player Games
+                    <TCat name="2 Player" />
                   </Link>
                 </li>
                 <li>
                   <Link href="/category/io" className="hover:text-teal-400 transition-colors flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-teal-400" />
-                    .io Games
+                    <TCat name=".IO" />
                   </Link>
                 </li>
                 <li>
                   <Link href="/category/action" className="hover:text-teal-400 transition-colors flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
-                    Action Games
+                    <TCat name="Action" />
                   </Link>
                 </li>
                 <li>
                   <Link href="/category/puzzles" className="hover:text-teal-400 transition-colors flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                    Brain &amp; Puzzle Games
+                    <TCat name="Puzzles" />
                   </Link>
                 </li>
                 <li>
                   <Link href="/" className="font-semibold text-teal-400 hover:text-teal-300 transition-colors flex items-center gap-1.5 pt-1">
-                    <span>View All Games</span>
+                    <span><T k="footerViewAllGames" /></span>
                     <span aria-hidden="true">&rarr;</span>
                   </Link>
                 </li>
@@ -245,32 +248,32 @@ export async function Footer({
             {/* Column 3: Developers & Partners */}
             <div className="flex flex-col gap-3">
               <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white">
-                Developers &amp; Partners
+                <T k="footerColDevPartners" />
               </h3>
               <ul className="flex flex-col gap-2.5 text-sm font-medium">
                 <li>
                   <Link href="/developers" className="hover:text-teal-400 transition-colors">
-                    Submit a Game
+                    <T k="footerSubmitGame" />
                   </Link>
                 </li>
                 <li>
                   <Link href="/developers#technical-specs" className="hover:text-teal-400 transition-colors">
-                    HTML5 Integration Specs
+                    <T k="footerHtml5Specs" />
                   </Link>
                 </li>
                 <li>
                   <Link href="/blog" className="hover:text-teal-400 transition-colors">
-                    Blog &amp; Game Guides
+                    <T k="footerBlogGuides" />
                   </Link>
                 </li>
                 <li>
                   <Link href="/contact" className="hover:text-teal-400 transition-colors">
-                    Advertising &amp; Partnerships
+                    <T k="footerAdvertising" />
                   </Link>
                 </li>
                 <li>
                   <Link href="/about" className="hover:text-teal-400 transition-colors">
-                    About Us
+                    <T k="footerAboutUs" />
                   </Link>
                 </li>
               </ul>
@@ -279,32 +282,32 @@ export async function Footer({
             {/* Column 4: Support & Legal */}
             <div className="flex flex-col gap-3">
               <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white">
-                Support &amp; Legal
+                <T k="footerColSupportLegal" />
               </h3>
               <ul className="flex flex-col gap-2.5 text-sm font-medium">
                 <li>
                   <Link href="/faq" className="hover:text-teal-400 transition-colors">
-                    Help &amp; FAQ
+                    <T k="footerHelpFaq" />
                   </Link>
                 </li>
                 <li>
                   <Link href="/contact" className="hover:text-teal-400 transition-colors">
-                    Contact Us
+                    <T k="footerContactUs" />
                   </Link>
                 </li>
                 <li>
                   <Link href="/privacy" className="hover:text-teal-400 transition-colors">
-                    Privacy Policy
+                    <T k="footerPrivacyPolicy" />
                   </Link>
                 </li>
                 <li>
                   <Link href="/terms" className="hover:text-teal-400 transition-colors">
-                    Terms of Service
+                    <T k="footerTermsService" />
                   </Link>
                 </li>
                 <li>
                   <Link href="/privacy#cookie-settings" className="hover:text-teal-400 transition-colors">
-                    Cookie Settings
+                    <T k="footerCookieSettings" />
                   </Link>
                 </li>
               </ul>
@@ -315,11 +318,12 @@ export async function Footer({
         {/* ── Tier 3: Bottom Copyright Strip (Bottom Section) ── */}
         <section aria-label="Copyright and Platform Info" className="pt-6 sm:pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-medium text-slate-400">
           <div>
-            &copy; {currentYear} <span className="text-slate-200 font-semibold">TataGamer</span>. All rights reserved.
+            &copy; {currentYear} <span className="text-slate-200 font-semibold" translate="no">TataGamer</span>. <T k="footerRights" />
           </div>
 
-          <div className="text-slate-400">
-            Free Instant HTML5 &amp; WebGL Browser Games &middot; English (Global)
+          <div className="flex flex-wrap items-center justify-center gap-3 text-slate-400">
+            <span><T k="footerPlatformInfo" /></span>
+            <LanguageSelector variant="footer" />
           </div>
         </section>
 

@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon } from "../ui-icon";
+import { useI18n } from "@/components/i18n/LanguageProvider";
+import { TransText } from "@/components/i18n/Trans";
 
 export type QuestionItem = {
   q: string;
@@ -16,11 +18,50 @@ export type FAQCategory = {
 };
 
 export function FAQClient({ data }: { data: FAQCategory[] }) {
+  const { locale, translateTexts } = useI18n();
+  const [translatedState, setTranslatedState] = useState<{
+    locale: string;
+    map: Record<string, string>;
+  } | null>(null);
   const [activeCategory, setActiveCategory] = useState<string>(data?.[0]?.id || "");
   const [openItems, setOpenItems] = useState<Record<string, boolean>>({
     "playing-games-0": true, // First question open by default
   });
   const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    if (locale === "en") return;
+
+    const allTexts: string[] = [];
+    for (const cat of data) {
+      allTexts.push(cat.category);
+      for (const item of cat.questions) {
+        allTexts.push(item.q, item.a);
+      }
+    }
+
+    let cancelled = false;
+    void translateTexts(allTexts).then((map) => {
+      if (!cancelled) setTranslatedState({ locale, map });
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [locale, data, translateTexts]);
+
+  const activeMap = translatedState?.locale === locale ? translatedState.map : null;
+  const localize = (text: string) =>
+    locale === "en" ? text : activeMap?.[text] ?? text;
+
+  const localizedData = data.map((cat) => ({
+    ...cat,
+    category: localize(cat.category),
+    questions: cat.questions.map((item) => ({
+      q: localize(item.q),
+      a: localize(item.a),
+    })),
+  }));
 
   const toggleItem = (key: string) => {
     setOpenItems((prev) => ({
@@ -39,7 +80,7 @@ export function FAQClient({ data }: { data: FAQCategory[] }) {
 
   // Search filter
   const filteredData = searchQuery.trim()
-    ? data
+    ? localizedData
         .map((cat) => ({
           ...cat,
           questions: cat.questions.filter(
@@ -49,7 +90,7 @@ export function FAQClient({ data }: { data: FAQCategory[] }) {
           ),
         }))
         .filter((cat) => cat.questions.length > 0)
-    : data;
+    : localizedData;
 
   return (
     <div className="flex flex-col gap-6">
@@ -58,20 +99,20 @@ export function FAQClient({ data }: { data: FAQCategory[] }) {
         <div className="relative flex items-center">
           <Icon
             name="search"
-            className="absolute left-4 w-5 h-5 text-zinc-400 pointer-events-none"
+            className="absolute start-4 w-5 h-5 text-zinc-400 pointer-events-none"
           />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search questions (e.g. sound, save, app, developers)..."
-            className="w-full pl-12 pr-10 py-3.5 rounded-full bg-white text-sm font-semibold text-[#06373b] placeholder:text-zinc-400 shadow-md focus:outline-none focus:ring-2 focus:ring-[#009cff] transition-all"
+            placeholder={localize("Search questions (e.g. sound, save, app, developers)...")}
+            className="w-full ps-12 pe-10 py-3.5 rounded-full bg-white text-sm font-semibold text-[#06373b] placeholder:text-zinc-400 shadow-md focus:outline-none focus:ring-2 focus:ring-[#009cff] transition-all"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute right-4 p-1 rounded-full text-zinc-400 hover:text-zinc-600 cursor-pointer"
+              className="absolute end-4 p-1 rounded-full text-zinc-400 hover:text-zinc-600 cursor-pointer"
             >
               <Icon name="close" className="w-4 h-4" />
             </button>
@@ -83,10 +124,10 @@ export function FAQClient({ data }: { data: FAQCategory[] }) {
         {/* Left Sticky Category Sidebar */}
         <aside className="w-full lg:w-72 lg:sticky lg:top-8 shrink-0 bg-white rounded-3xl p-4 shadow-md">
           <div className="text-xs font-black uppercase tracking-wider text-slate-400 px-3 py-2">
-            Categories
+            <TransText text="Categories" />
           </div>
           <nav className="flex flex-row lg:flex-col gap-1.5 overflow-x-auto pb-2 lg:pb-0 scrollbar-none">
-            {data.map((cat) => {
+            {localizedData.map((cat) => {
               const active = activeCategory === cat.id;
               return (
                 <button
@@ -115,16 +156,18 @@ export function FAQClient({ data }: { data: FAQCategory[] }) {
           {filteredData.length === 0 ? (
             <div className="bg-white rounded-3xl p-12 text-center shadow-md">
               <Icon name="search" className="w-12 h-12 text-zinc-300 mx-auto mb-3" />
-              <h2 className="text-lg font-bold text-[#06373b]">No matching questions found</h2>
+              <h2 className="text-lg font-bold text-[#06373b]">
+                <TransText text="No matching questions found" />
+              </h2>
               <p className="text-xs text-zinc-500 mt-1">
-                Try searching with a different term like &ldquo;save&rdquo;, &ldquo;game&rdquo;, or &ldquo;privacy&rdquo;.
+                <TransText text='Try searching with a different term like "save", "game", or "privacy".' />
               </p>
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
                 className="mt-4 px-4 py-2 rounded-full bg-[#009cff] text-white text-xs font-bold shadow hover:bg-sky-600 transition"
               >
-                Clear Search
+                <TransText text="Clear Search" />
               </button>
             </div>
           ) : (

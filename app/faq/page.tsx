@@ -5,6 +5,8 @@ import { Footer } from "@/components/Footer";
 import { Icon } from "../ui-icon";
 import { OG_IMAGE, SITE_DISAMBIGUATION, SITE_NAME } from "@/lib/seo";
 import { FAQClient } from "./faq-client";
+import { TranslateStaticRegion } from "@/components/i18n/Trans";
+import { LanguageSelector } from "@/components/i18n/LanguageSelector";
 
 export const revalidate = 86400;
 
@@ -243,7 +245,8 @@ export default function FAQPage() {
           </div>
         </div>
 
-        <nav className="flex items-center gap-2">
+        <nav className="flex items-center gap-2.5">
+          <LanguageSelector variant="pill" />
           <Link
             href="/"
             className="px-5 py-2.5 rounded-full bg-white text-[#06373b] font-bold text-xs shadow-md hover:bg-teal-50 transition-all hover:scale-105 active:scale-95"
@@ -255,6 +258,7 @@ export default function FAQPage() {
 
       {/* Main FAQ Content */}
       <main className="py-4">
+        <TranslateStaticRegion>
         <div className="text-center max-w-2xl mx-auto mb-10">
           <span className="inline-block px-3 py-1 rounded-full bg-white/70 text-teal-900 font-bold text-xs uppercase tracking-wider mb-3">
             Help Center & Support
@@ -263,17 +267,19 @@ export default function FAQPage() {
             Frequently Asked Questions
           </h1>
           <p className="mt-3 text-sm sm:text-base text-teal-950/80 font-medium">
-            Everything you need to know about playing games, device compatibility, privacy, safety, and publishing on {SITE_NAME}.
+            Everything you need to know about playing games, device compatibility, privacy, safety, and publishing on <span translate="no">{SITE_NAME}</span>.
           </p>
           <p className="mt-4 rounded-2xl border border-teal-200 bg-white/90 px-4 py-3 text-xs sm:text-sm font-semibold text-[#06373b] shadow-xs">
             {SITE_DISAMBIGUATION}
           </p>
         </div>
+        </TranslateStaticRegion>
 
         {/* Interactive Client FAQ Layout */}
         <FAQClient data={FAQ_DATA} />
 
         {/* Bottom Contact CTA Box */}
+        <TranslateStaticRegion>
         <section className="mt-14 max-w-3xl mx-auto rounded-[28px] bg-white p-8 sm:p-10 text-center shadow-lg">
           <h2 className="text-2xl font-bold text-[#06373b]">
             Didn&apos;t find what you were looking for?
@@ -297,6 +303,7 @@ export default function FAQPage() {
             </Link>
           </div>
         </section>
+        </TranslateStaticRegion>
       </main>
 
       {/* Footer */}

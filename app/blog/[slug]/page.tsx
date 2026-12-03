@@ -15,6 +15,7 @@ import { BlogArticleBody } from "@/components/blog/BlogArticleBody";
 import { BlogCard } from "@/components/blog/BlogCard";
 import { AdLeaderboard, AdUnit } from "@/app/ad-unit";
 import { Footer } from "@/components/Footer";
+import { TranslateStaticRegion } from "@/components/i18n/Trans";
 
 export const revalidate = 3600;
 
@@ -176,7 +177,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       <main className="pb-10 space-y-10">
         {/* Main White Article Container (1420px max width with left/right breathing room) */}
         <article className="mx-auto w-full max-w-355 rounded-[28px] sm:rounded-4xl bg-white p-5 sm:p-8 lg:p-10 shadow-[0_8px_24px_rgba(6,55,59,0.14)]">
-          {/* Header Block aligned cleanly to the 950px content rhythm */}
+          <TranslateStaticRegion>
+            {/* Header Block aligned cleanly to the 950px content rhythm */}
           <header className="mx-auto w-full max-w-237.5 mb-7 sm:mb-8">
             <nav
               aria-label="Breadcrumb"
@@ -358,6 +360,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               </Link>
             </section>
           </div>
+          </TranslateStaticRegion>
         </article>
 
         {/* Ad Leaderboard */}

@@ -22,6 +22,8 @@ import {
 import { Footer } from "@/components/Footer";
 import { RecentlyPlayed } from "@/components/RecentlyPlayed";
 import { HomeCatalogClient } from "@/components/HomeCatalogClient";
+import { T, TCat, TranslateStaticRegion } from "@/components/i18n/Trans";
+import { LanguageSelector } from "@/components/i18n/LanguageSelector";
 import {
   GameSliderSections,
   type SliderGameItem,
@@ -242,15 +244,16 @@ export default async function Home() {
                   preload
                 />
               </Link>
-              <div className="flex gap-1.5">
+              <div className="flex gap-1">
                 <Link
                   href="/"
                   aria-label="Home"
-                  className="grid h-7 w-7 place-items-center rounded-lg bg-zinc-100 text-teal-700 transition hover:bg-teal-100"
+                  className="grid h-6 w-6 sm:h-7 sm:w-7 place-items-center rounded-lg bg-zinc-100 text-teal-700 transition hover:bg-teal-100"
                 >
-                  <Icon name="home" className="h-4 w-4" />
+                  <Icon name="home" className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 </Link>
                 <SearchDialog popular={searchPopular} />
+                <LanguageSelector variant="icon" />
               </div>
             </div>
 
@@ -268,7 +271,7 @@ export default async function Home() {
                     className="h-8 w-8 text-teal-950"
                   />
                   <span className="text-[11px] font-bold uppercase leading-tight text-teal-600">
-                    {c}
+                    <TCat name={c} />
                   </span>
                 </span>
               </Link>
@@ -285,90 +288,92 @@ export default async function Home() {
 
           {/* Editorial content */}
           <article className="w-full rounded-3xl bg-white p-5 sm:p-8 shadow-sm">
-            <h1 className="text-2xl font-bold text-teal-950">
-              Free Online Games on {SITE_NAME} - Play Now!
-            </h1>
+            <TranslateStaticRegion>
+              <h1 className="text-2xl font-bold text-teal-950">
+                Free Online Games on <span translate="no">{SITE_NAME}</span> - Play Now!
+              </h1>
 
-            <div className="mt-4 space-y-4 text-base leading-relaxed text-zinc-600">
-              <p>
-                Every game here runs straight in your browser. Nothing to download, nothing to
-                install, no account to create. Just pick a game, wait a second or two, and play.
-                It works the same on a phone, a tablet, a school laptop or a desktop.
-              </p>
+              <div className="mt-4 space-y-4 text-base leading-relaxed text-zinc-600">
+                <p>
+                  Every game here runs straight in your browser. Nothing to download, nothing to
+                  install, no account to create. Just pick a game, wait a second or two, and play.
+                  It works the same on a phone, a tablet, a school laptop or a desktop.
+                </p>
 
-              <p className="rounded-xl border border-teal-100 bg-teal-50/70 px-4 py-3 text-sm font-medium text-teal-950">
-                {SITE_DISAMBIGUATION}
-              </p>
+                <p className="rounded-xl border border-teal-100 bg-teal-50/70 px-4 py-3 text-sm font-medium text-teal-950">
+                  {SITE_DISAMBIGUATION}
+                </p>
 
-              <h2 className="pt-3 text-lg font-bold text-teal-950">How {SITE_NAME} works</h2>
-              <p>
-                The homepage refreshes its featured games from our {games.length.toLocaleString()}-game
-                catalogue automatically, keeping top picks easy to reach. Below them sits the rest
-                of the catalogue in popularity order, newest and most-played first. Use the category
-                boxes to narrow things down, or the search box if you already know what you want. It
-                matches both game titles and tags, so searching &ldquo;zombie&rdquo; finds games that
-                never mention it in the title.
-              </p>
+                <h2 className="pt-3 text-lg font-bold text-teal-950">How {SITE_NAME} works</h2>
+                <p>
+                  The homepage refreshes its featured games from our {games.length.toLocaleString()}-game
+                  catalogue automatically, keeping top picks easy to reach. Below them sits the rest
+                  of the catalogue in popularity order, newest and most-played first. Use the category
+                  boxes to narrow things down, or the search box if you already know what you want. It
+                  matches both game titles and tags, so searching &ldquo;zombie&rdquo; finds games that
+                  never mention it in the title.
+                </p>
 
-              <h2 className="pt-3 text-lg font-bold text-teal-950">What you&apos;ll find here</h2>
-              <ul className="space-y-2 pl-5">
-                <li className="list-disc">
-                  <strong className="text-teal-950">Racing and driving:</strong> street
-                  circuits, stunt ramps, parking challenges and truck simulators.
-                </li>
-                <li className="list-disc">
-                  <strong className="text-teal-950">Puzzles:</strong> match-3, jigsaws, block
-                  stacking and logic games for when you want to slow down and think.
-                </li>
-                <li className="list-disc">
-                  <strong className="text-teal-950">Action and shooting:</strong> platformers,
-                  survival runs, target practice and boss fights.
-                </li>
-                <li className="list-disc">
-                  <strong className="text-teal-950">2 Player:</strong> split-keyboard games
-                  you can play with someone next to you, no second device needed.
-                </li>
-                <li className="list-disc">
-                  <strong className="text-teal-950">.IO and multiplayer:</strong> grow,
-                  outlast and outmanoeuvre other players in real time.
-                </li>
-                <li className="list-disc">
-                  <strong className="text-teal-950">Hypercasual:</strong> one-button games
-                  that take five seconds to learn and a while to put down.
-                </li>
-              </ul>
+                <h2 className="pt-3 text-lg font-bold text-teal-950">What you&apos;ll find here</h2>
+                <ul className="space-y-2 pl-5">
+                  <li className="list-disc">
+                    <strong className="text-teal-950">Racing and driving:</strong> street
+                    circuits, stunt ramps, parking challenges and truck simulators.
+                  </li>
+                  <li className="list-disc">
+                    <strong className="text-teal-950">Puzzles:</strong> match-3, jigsaws, block
+                    stacking and logic games for when you want to slow down and think.
+                  </li>
+                  <li className="list-disc">
+                    <strong className="text-teal-950">Action and shooting:</strong> platformers,
+                    survival runs, target practice and boss fights.
+                  </li>
+                  <li className="list-disc">
+                    <strong className="text-teal-950">2 Player:</strong> split-keyboard games
+                    you can play with someone next to you, no second device needed.
+                  </li>
+                  <li className="list-disc">
+                    <strong className="text-teal-950">.IO and multiplayer:</strong> grow,
+                    outlast and outmanoeuvre other players in real time.
+                  </li>
+                  <li className="list-disc">
+                    <strong className="text-teal-950">Hypercasual:</strong> one-button games
+                    that take five seconds to learn and a while to put down.
+                  </li>
+                </ul>
 
-              <h2 className="pt-3 text-lg font-bold text-teal-950">Playing on a phone</h2>
-              <p>
-                Most of the catalogue is built for touch, so tapping and swiping is all you need.
-                Games that expect arrow keys or WASD will say so in their instructions on the play
-                page, so those are worth saving for a laptop. Turning your phone sideways helps
-                on anything that scrolls horizontally, and every game runs full-screen if you want
-                the controls out of the way.
-              </p>
+                <h2 className="pt-3 text-lg font-bold text-teal-950">Playing on a phone</h2>
+                <p>
+                  Most of the catalogue is built for touch, so tapping and swiping is all you need.
+                  Games that expect arrow keys or WASD will say so in their instructions on the play
+                  page, so those are worth saving for a laptop. Turning your phone sideways helps
+                  on anything that scrolls horizontally, and every game runs full-screen if you want
+                  the controls out of the way.
+                </p>
 
-              <section id="common-questions" className="pt-3 space-y-3">
-                <h2 className="text-lg font-bold text-teal-950">Common questions</h2>
-                {HOMEPAGE_FAQS.map((item) => (
-                  <p key={item.q}>
-                    <strong className="text-teal-950">{item.q}</strong> {item.a}
-                  </p>
-                ))}
-              </section>
-            </div>
+                <section id="common-questions" className="pt-3 space-y-3">
+                  <h2 className="text-lg font-bold text-teal-950">Common questions</h2>
+                  {HOMEPAGE_FAQS.map((item) => (
+                    <p key={item.q}>
+                      <strong className="text-teal-950">{item.q}</strong> {item.a}
+                    </p>
+                  ))}
+                </section>
+              </div>
+            </TranslateStaticRegion>
           </article>
 
           <nav className="w-full rounded-3xl bg-white p-5 shadow-sm">
             <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
               <Link href="/" className="font-semibold text-teal-700 hover:underline">
-                All Games ({games.length.toLocaleString()})
+                <T k="allGames" /> ({games.length.toLocaleString()})
               </Link>
               <Link href="/blog" className="font-semibold text-[#009cff] hover:underline">
-                Blog &amp; Guides
+                <T k="footerBlogGuides" />
               </Link>
               {categories.map((c) => (
                 <Link key={c} href={`/category/${categorySlug(c)}`} className="text-teal-700 hover:underline">
-                  {c} Games ({(categoryCounts[c] ?? 0).toLocaleString()})
+                  <TCat name={c} /> ({(categoryCounts[c] ?? 0).toLocaleString()})
                 </Link>
               ))}
             </div>

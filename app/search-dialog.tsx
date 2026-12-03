@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { Icon } from "./ui-icon";
+import { useI18n } from "@/components/i18n/LanguageProvider";
 
 export type SearchGame = { id: string; slug: string; title: string; thumb: string };
 
@@ -16,6 +17,7 @@ const DEBOUNCE_MS = 180;
  * the user types, so the ~5000-game catalogue never ships to the browser.
  */
 export function SearchDialog({ popular }: { popular: SearchGame[] }) {
+  const { t } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchGame[]>([]);
@@ -49,22 +51,22 @@ export function SearchDialog({ popular }: { popular: SearchGame[] }) {
 
   const showing = term ? results : popular;
   const heading = !term
-    ? "Popular games"
+    ? t.popularGames
     : loading
-      ? "Searching…"
+      ? t.searching
       : results.length
-        ? `Games found: ${results.length}`
-        : `No games match "${term}"`;
+        ? `${t.gamesFound}: ${results.length}`
+        : `${t.noGamesMatch} "${term}"`;
 
   return (
     <>
       <button
         type="button"
-        aria-label="Search games"
+        aria-label={t.searchGames}
         onClick={() => ref.current?.showModal()}
-        className="grid h-7 w-7 cursor-pointer place-items-center rounded-lg bg-zinc-100 text-teal-700 transition hover:bg-teal-100"
+        className="grid h-6 w-6 sm:h-7 sm:w-7 cursor-pointer place-items-center rounded-lg bg-zinc-100 text-teal-700 transition hover:bg-teal-100"
       >
-        <Icon name="search" className="h-4 w-4" />
+        <Icon name="search" className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
       </button>
 
       <dialog
@@ -95,7 +97,7 @@ export function SearchDialog({ popular }: { popular: SearchGame[] }) {
         <form action="/" onSubmit={() => ref.current?.close()} className="relative">
           <Icon
             name="search"
-            className="pointer-events-none absolute left-4 sm:left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-400"
+            className="pointer-events-none absolute start-4 sm:start-5 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-400"
           />
           <input
             type="search"
@@ -110,12 +112,12 @@ export function SearchDialog({ popular }: { popular: SearchGame[] }) {
             }}
             autoFocus
             autoComplete="off"
-            placeholder="What games are you looking for?"
-            className="w-full rounded-full bg-zinc-100 py-3.5 sm:py-4 pl-12 sm:pl-14 pr-5 text-sm sm:text-base text-zinc-800 outline-none ring-teal-400 placeholder:text-zinc-400 focus:ring-2"
+            placeholder={t.searchPlaceholder}
+            className="w-full rounded-full bg-zinc-100 py-3.5 sm:py-4 ps-12 sm:ps-14 pe-5 text-sm sm:text-base text-zinc-800 outline-none ring-teal-400 placeholder:text-zinc-400 focus:ring-2"
           />
           {/* Keeps Enter submitting to the full results page. */}
           <button type="submit" className="sr-only">
-            Search
+            {t.searchGames}
           </button>
         </form>
 

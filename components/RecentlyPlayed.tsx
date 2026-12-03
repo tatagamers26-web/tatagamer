@@ -4,6 +4,7 @@ import { useSyncExternalStore, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { getRecentGames, subscribeRecent, type RecentGame } from "@/utils/storage";
+import { useI18n } from "@/components/i18n/LanguageProvider";
 
 const emptyRecentGames: RecentGame[] = [];
 const getServerRecentSnapshot = () => emptyRecentGames;
@@ -20,6 +21,7 @@ const getServerRecentSnapshot = () => emptyRecentGames;
  * - Seamlessly re-renders on cross-tab storage events and local save events
  */
 export function RecentlyPlayed() {
+  const { t } = useI18n();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const games = useSyncExternalStore(
@@ -64,7 +66,7 @@ export function RecentlyPlayed() {
             </svg>
           </div>
           <p className="text-sm sm:text-base font-bold text-teal-950">
-            Recently Played
+            {t.recentlyPlayed}
           </p>
           <span className="rounded-full bg-teal-100 px-2 py-0.5 text-xs font-semibold text-teal-800">
             {games.length}
@@ -76,7 +78,7 @@ export function RecentlyPlayed() {
           <button
             type="button"
             onClick={() => scroll("left")}
-            aria-label="Scroll left"
+            aria-label={t.scrollLeft}
             className="flex h-7 w-7 items-center justify-center rounded-lg border border-teal-100 bg-white text-teal-800 shadow-sm transition hover:bg-teal-50 active:scale-95"
           >
             <svg
@@ -95,7 +97,7 @@ export function RecentlyPlayed() {
           <button
             type="button"
             onClick={() => scroll("right")}
-            aria-label="Scroll right"
+            aria-label={t.scrollRight}
             className="flex h-7 w-7 items-center justify-center rounded-lg border border-teal-100 bg-white text-teal-800 shadow-sm transition hover:bg-teal-50 active:scale-95"
           >
             <svg

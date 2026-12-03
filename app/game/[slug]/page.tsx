@@ -22,10 +22,13 @@ import {
 } from "@/lib/seo";
 import { Icon } from "@/app/ui-icon";
 import { GameContainer } from "@/components/GameContainer";
+import { GameComments } from "@/components/GameComments";
 import { GameCard } from "@/components/GameCard";
 import { Footer } from "@/components/Footer";
 import { SearchDialog } from "@/app/search-dialog";
 import { AdUnit, AdLeaderboard } from "@/app/ad-unit";
+import { T, TCat, TranslateStaticRegion, TransText } from "@/components/i18n/Trans";
+import { LanguageSelector } from "@/components/i18n/LanguageSelector";
 
 export const revalidate = 3600;
 
@@ -357,15 +360,16 @@ export default async function GamePage({ params }: GamePageProps) {
               preload
             />
           </Link>
-          <div className="flex gap-1.5">
+          <div className="flex gap-1">
             <Link
               href="/"
               aria-label="Home"
-              className="grid h-7 w-7 place-items-center rounded-lg bg-zinc-100 text-teal-700 transition hover:bg-teal-100"
+              className="grid h-6 w-6 sm:h-7 sm:w-7 place-items-center rounded-lg bg-zinc-100 text-teal-700 transition hover:bg-teal-100"
             >
-              <Icon name="home" className="h-4 w-4" />
+              <Icon name="home" className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </Link>
             <SearchDialog popular={searchPopular} />
+            <LanguageSelector variant="icon" />
           </div>
         </div>
 
@@ -433,7 +437,7 @@ export default async function GamePage({ params }: GamePageProps) {
                 className={`text-[11px] font-bold uppercase leading-tight ${c === game.category ? "text-white" : "text-teal-600"
                   }`}
               >
-                {c}
+                <TCat name={c} />
               </span>
             </span>
           </Link>
@@ -448,85 +452,84 @@ export default async function GamePage({ params }: GamePageProps) {
               className="mb-3 flex flex-wrap items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-teal-600"
             >
               <Link href="/" className="hover:underline">
-                Home
+                <T k="home" />
               </Link>
               <span aria-hidden="true">›</span>
               <Link href={`/category/${catSlug}`} className="hover:underline">
-                {game.category} Games
+                <TCat name={game.category} />
               </Link>
               <span aria-hidden="true">›</span>
-              <span className="text-teal-950">{game.title}</span>
+              <span className="text-teal-950" translate="no">{game.title}</span>
             </nav>
 
             <h1 className="text-2xl sm:text-3xl font-bold text-teal-950">
-              {game.title} — Play Free Online
+              <span translate="no">{game.title}</span> &mdash; <T k="playFreeOnline" />
             </h1>
 
             {/* Answer-first intro summary */}
             <p className="mt-3 text-base sm:text-lg leading-relaxed text-zinc-700 font-medium">
-              {introSummary}
+              <TransText text={introSummary} />
             </p>
 
             <div className="mt-6 space-y-6 text-base leading-relaxed text-zinc-600">
               <section>
                 <h2 className="text-xl font-bold text-teal-950 mb-2">
-                  About {game.title}
+                  <T k="aboutGamePrefix" /> <span translate="no">{game.title}</span>
                 </h2>
                 <p>
-                  {game.title} is an instant-play {attrs.genreLabel} browser game where players{" "}
-                  {objective.main}. Designed as a {attrs.playModeLabel.toLowerCase()} experience, it
-                  loads directly inside your browser window with responsive{" "}
-                  {attrs.controlsSummary.toLowerCase()} support.
+                  <TransText
+                    text={`${game.title} is an instant-play ${attrs.genreLabel} browser game where players ${objective.main}. Designed as a ${attrs.playModeLabel.toLowerCase()} experience, it loads directly inside your browser window with responsive ${attrs.controlsSummary.toLowerCase()} support.`}
+                  />
                 </p>
               </section>
 
               {/* Controls & Technical Specs Table */}
               <section>
                 <h2 className="text-xl font-bold text-teal-950 mb-3">
-                  Controls &amp; Technical Specs
+                  <T k="controlsAndSpecs" />
                 </h2>
                 <div className="overflow-x-auto rounded-2xl border border-teal-100">
                   <table className="w-full border-collapse text-left text-sm sm:text-base">
                     <tbody className="divide-y divide-zinc-100">
                       <tr className="bg-teal-50/40">
-                        <th className="w-44 px-4 py-3 font-bold text-teal-950">Category</th>
+                        <th className="w-44 px-4 py-3 font-bold text-teal-950"><T k="categoryLabel" /></th>
                         <td className="px-4 py-3">
                           <Link
                             href={`/category/${catSlug}`}
                             className="font-semibold text-teal-700 hover:underline"
                           >
-                            {game.category} Games
+                            <TCat name={game.category} />
                           </Link>
                         </td>
                       </tr>
                       <tr>
-                        <th className="px-4 py-3 font-bold text-teal-950">Play Mode</th>
-                        <td className="px-4 py-3">{attrs.playModeLabel}</td>
+                        <th className="px-4 py-3 font-bold text-teal-950"><T k="playModeLabel" /></th>
+                        <td className="px-4 py-3"><TransText text={attrs.playModeLabel} /></td>
                       </tr>
                       <tr className="bg-teal-50/40">
-                        <th className="px-4 py-3 font-bold text-teal-950">Input Controls</th>
-                        <td className="px-4 py-3">{attrs.controlsSummary}</td>
+                        <th className="px-4 py-3 font-bold text-teal-950"><T k="inputControlsLabel" /></th>
+                        <td className="px-4 py-3"><TransText text={attrs.controlsSummary} /></td>
                       </tr>
                       <tr>
-                        <th className="px-4 py-3 font-bold text-teal-950">Device Support</th>
-                        <td className="px-4 py-3">{attrs.devicesSummary}</td>
+                        <th className="px-4 py-3 font-bold text-teal-950"><T k="deviceSupportLabel" /></th>
+                        <td className="px-4 py-3"><TransText text={attrs.devicesSummary} /></td>
                       </tr>
                       <tr className="bg-teal-50/40">
-                        <th className="px-4 py-3 font-bold text-teal-950">Technology</th>
-                        <td className="px-4 py-3">{attrs.technology}</td>
+                        <th className="px-4 py-3 font-bold text-teal-950"><T k="technologyLabel" /></th>
+                        <td className="px-4 py-3" translate="no">{attrs.technology}</td>
                       </tr>
                       <tr>
-                        <th className="px-4 py-3 font-bold text-teal-950">Native Aspect</th>
+                        <th className="px-4 py-3 font-bold text-teal-950"><T k="nativeAspectLabel" /></th>
                         <td className="px-4 py-3">
-                          {game.width} &times; {game.height} (Fullscreen supported)
+                          <span translate="no">{game.width} &times; {game.height}</span> (<T k="fullscreenSupported" />)
                         </td>
                       </tr>
                       <tr className="bg-teal-50/40">
-                        <th className="px-4 py-3 font-bold text-teal-950">Price &amp; Access</th>
-                        <td className="px-4 py-3">Free &mdash; No Download or Sign-Up</td>
+                        <th className="px-4 py-3 font-bold text-teal-950"><T k="priceAccessLabel" /></th>
+                        <td className="px-4 py-3"><T k="freeNoDownload" /></td>
                       </tr>
                       <tr>
-                        <th className="px-4 py-3 font-bold text-teal-950">Catalog Updated</th>
+                        <th className="px-4 py-3 font-bold text-teal-950"><T k="catalogUpdatedLabel" /></th>
                         <td className="px-4 py-3">{formatUpdatedDate(game.updatedAt)}</td>
                       </tr>
                     </tbody>
@@ -552,50 +555,54 @@ export default async function GamePage({ params }: GamePageProps) {
               {/* How to Play */}
               <section>
                 <h2 className="text-xl font-bold text-teal-950 mb-2">
-                  How to Play {game.title}
+                  <T k="howToPlayPrefix" /> <span translate="no">{game.title}</span>
                 </h2>
                 {game.instructions ? (
                   <div className="mb-3 rounded-2xl bg-amber-50/60 p-4 sm:p-5 border border-amber-100 text-zinc-700 leading-relaxed">
                     <h3 className="text-sm font-extrabold uppercase tracking-wider text-amber-900 mb-1.5">
-                      Official Gameplay Instructions
+                      <T k="officialInstructions" />
                     </h3>
-                    <p className="whitespace-pre-line">{game.instructions}</p>
+                    <p className="whitespace-pre-line">
+                      <TransText text={game.instructions} />
+                    </p>
                   </div>
                 ) : null}
-                <ul className="space-y-2 pl-5 list-disc">
-                  <li>Click Play inside the game window above to start {game.title} in your browser.</li>
-                  {attrs.supportsTouch && (
-                    <li>
-                      <strong className="text-teal-950">Touch (Mobile &amp; Tablet):</strong> Tap,
-                      drag, or swipe directly on the screen to control gameplay.
-                    </li>
-                  )}
-                  {attrs.supportsMouse && (
-                    <li>
-                      <strong className="text-teal-950">Mouse:</strong> Click, aim, or drag with
-                      your pointer to interact with menus and objects.
-                    </li>
-                  )}
-                  {attrs.supportsKeyboard && (
-                    <li>
-                      <strong className="text-teal-950">Keyboard:</strong> Use Arrow keys or W/A/S/D
-                      for movement and Spacebar/Enter for actions when supported.
-                    </li>
-                  )}
-                  <li>Use the Fullscreen button at the bottom-right of the player for wider visibility.</li>
-                </ul>
+                <TranslateStaticRegion>
+                  <ul className="space-y-2 pl-5 list-disc">
+                    <li>Click Play inside the game window above to start <span translate="no">{game.title}</span> in your browser.</li>
+                    {attrs.supportsTouch && (
+                      <li>
+                        <strong className="text-teal-950">Touch (Mobile &amp; Tablet):</strong> Tap,
+                        drag, or swipe directly on the screen to control gameplay.
+                      </li>
+                    )}
+                    {attrs.supportsMouse && (
+                      <li>
+                        <strong className="text-teal-950">Mouse:</strong> Click, aim, or drag with
+                        your pointer to interact with menus and objects.
+                      </li>
+                    )}
+                    {attrs.supportsKeyboard && (
+                      <li>
+                        <strong className="text-teal-950">Keyboard:</strong> Use Arrow keys or W/A/S/D
+                        for movement and Spacebar/Enter for actions when supported.
+                      </li>
+                    )}
+                    <li>Use the Fullscreen button at the bottom-right of the player for wider visibility.</li>
+                  </ul>
+                </TranslateStaticRegion>
               </section>
 
               {/* Dynamic Per-Game FAQs */}
               <section>
                 <h2 className="text-xl font-bold text-teal-950 mb-3">
-                  Frequently Asked Questions
+                  <T k="faqHeading" />
                 </h2>
                 <div className="space-y-3">
                   {faqs.map((item) => (
                     <div key={item.q} className="rounded-2xl border border-zinc-100 bg-zinc-50/60 p-4">
-                      <h3 className="font-bold text-teal-950">{item.q}</h3>
-                      <p className="mt-1 text-zinc-600">{item.a}</p>
+                      <h3 className="font-bold text-teal-950"><TransText text={item.q} /></h3>
+                      <p className="mt-1 text-zinc-600"><TransText text={item.a} /></p>
                     </div>
                   ))}
                 </div>
@@ -606,13 +613,13 @@ export default async function GamePage({ params }: GamePageProps) {
                 <section>
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <h2 className="text-xl font-bold text-teal-950">
-                      Related {game.category} Games
+                      <T k="relatedPrefix" /> <TCat name={game.category} />
                     </h2>
                     <Link
                       href={`/category/${catSlug}`}
                       className="text-sm font-bold text-teal-700 hover:underline"
                     >
-                      View all {categoryCounts[game.category]?.toLocaleString() ?? ""} {game.category} games &rarr;
+                      <T k="viewAll" /> ({categoryCounts[game.category]?.toLocaleString() ?? ""}) &rarr;
                     </Link>
                   </div>
                   <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
@@ -634,14 +641,14 @@ export default async function GamePage({ params }: GamePageProps) {
               {(tagList.length > 0 || game.category) && (
                 <div className="pt-2">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">
-                    Explore Genre &amp; Tags
+                    <T k="exploreGenreTags" />
                   </h3>
                   <div className="flex flex-wrap gap-2">
                     <Link
                       href={`/category/${catSlug}`}
                       className="rounded-lg bg-teal-50 border border-teal-200 px-3 py-1 text-xs font-bold text-teal-800 hover:bg-teal-100 transition-colors"
                     >
-                      {game.category} Games
+                      <TCat name={game.category} />
                     </Link>
                     {tagList.map((tag) => {
                       const matchedCatSlug = categoryLookup.get(tag.toLowerCase());
@@ -665,14 +672,16 @@ export default async function GamePage({ params }: GamePageProps) {
             </div>
           </article>
 
+          <GameComments gameId={game.id} gameSlug={game.slug} gameTitle={game.title} />
+
           <nav aria-label="All Game Categories" className="w-full rounded-3xl bg-white p-5 shadow-sm">
             <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
               <Link href="/" className="font-semibold text-teal-700 hover:underline">
-                All Games ({games.length.toLocaleString()})
+                <T k="allGames" /> ({games.length.toLocaleString()})
               </Link>
               {categories.map((c) => (
                 <Link key={c} href={`/category/${categorySlug(c)}`} className="text-teal-700 hover:underline">
-                  {c} Games ({(categoryCounts[c] ?? 0).toLocaleString()})
+                  <TCat name={c} /> ({(categoryCounts[c] ?? 0).toLocaleString()})
                 </Link>
               ))}
             </div>

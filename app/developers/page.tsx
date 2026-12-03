@@ -4,6 +4,8 @@ import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { Icon } from "@/app/ui-icon";
 import { OG_IMAGE, SITE_NAME, siteUrl } from "@/lib/seo";
+import { TranslateStaticRegion } from "@/components/i18n/Trans";
+import { LanguageSelector } from "@/components/i18n/LanguageSelector";
 
 export const revalidate = 86400;
 
@@ -76,15 +78,19 @@ export default function DevelopersPage() {
           </span>
         </div>
 
-        <Link
-          href="/"
-          className="px-5 py-2.5 rounded-full bg-white text-[#06373b] font-bold text-xs shadow-md hover:bg-teal-50 transition hover:scale-105 active:scale-95"
-        >
-          Play Games &rarr;
-        </Link>
+        <div className="flex items-center gap-2.5">
+          <LanguageSelector variant="pill" />
+          <Link
+            href="/"
+            className="px-5 py-2.5 rounded-full bg-white text-[#06373b] font-bold text-xs shadow-md hover:bg-teal-50 transition hover:scale-105 active:scale-95"
+          >
+            Play Games &rarr;
+          </Link>
+        </div>
       </header>
 
       <main className="py-6 sm:py-10 max-w-4xl mx-auto space-y-10">
+        <TranslateStaticRegion className="space-y-10">
         <div className="text-center">
           <span className="inline-block px-3.5 py-1 rounded-full bg-white/80 text-teal-900 font-extrabold text-xs uppercase tracking-wider mb-3 shadow-xs">
             HTML5 &amp; WebGL Publishing
@@ -175,6 +181,7 @@ export default function DevelopersPage() {
             </div>
           </section>
         </article>
+        </TranslateStaticRegion>
       </main>
 
       <Footer />

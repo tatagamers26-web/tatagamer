@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { BlogPost } from "@/lib/blog";
+import { TranslateStaticRegion } from "@/components/i18n/Trans";
 
 interface BlogCardProps {
   post: BlogPost;
@@ -41,26 +42,28 @@ export function BlogCard({ post, featured = false, priority = false }: BlogCardP
           </div>
 
           <div className="p-6 sm:p-8 lg:p-10">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-teal-700 mb-2.5">
-              <span>{formatDate(post.publishedAt)}</span>
-              <span aria-hidden="true">&bull;</span>
-              <span>{post.readingMinutes} min read</span>
-              <span aria-hidden="true">&bull;</span>
-              <span>By {post.author}</span>
-            </div>
+            <TranslateStaticRegion>
+              <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-teal-700 mb-2.5">
+                <span>{formatDate(post.publishedAt)}</span>
+                <span aria-hidden="true">&bull;</span>
+                <span>{post.readingMinutes} min read</span>
+                <span aria-hidden="true">&bull;</span>
+                <span>By {post.author}</span>
+              </div>
 
-            <h2 className="text-2xl sm:text-3xl font-black text-[#06373b] tracking-tight group-hover:text-[#009cff] transition-colors">
-              {post.title}
-            </h2>
+              <h2 className="text-2xl sm:text-3xl font-black text-[#06373b] tracking-tight group-hover:text-[#009cff] transition-colors">
+                {post.title}
+              </h2>
 
-            <p className="mt-3 text-sm sm:text-base leading-relaxed text-zinc-600 max-w-3xl">
-              {post.description}
-            </p>
+              <p className="mt-3 text-sm sm:text-base leading-relaxed text-zinc-600 max-w-3xl">
+                {post.description}
+              </p>
 
-            <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-extrabold text-[#009cff]">
-              <span>Read Full Guide</span>
-              <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">&rarr;</span>
-            </span>
+              <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-extrabold text-[#009cff]">
+                <span>Read Full Guide</span>
+                <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">&rarr;</span>
+              </span>
+            </TranslateStaticRegion>
           </div>
         </Link>
       </article>
@@ -87,29 +90,31 @@ export function BlogCard({ post, featured = false, priority = false }: BlogCardP
         </div>
 
         <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
-          <div>
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold text-zinc-500 mb-2">
-              <span>{formatDate(post.publishedAt)}</span>
-              <span aria-hidden="true">&bull;</span>
-              <span>{post.readingMinutes} min read</span>
+          <TranslateStaticRegion>
+            <div>
+              <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold text-zinc-500 mb-2">
+                <span>{formatDate(post.publishedAt)}</span>
+                <span aria-hidden="true">&bull;</span>
+                <span>{post.readingMinutes} min read</span>
+              </div>
+
+              <h2 className="text-lg sm:text-xl font-extrabold text-[#06373b] leading-snug group-hover:text-[#009cff] transition-colors">
+                {post.title}
+              </h2>
+
+              <p className="mt-2.5 text-sm leading-relaxed text-zinc-600 line-clamp-3">
+                {post.description}
+              </p>
             </div>
 
-            <h2 className="text-lg sm:text-xl font-extrabold text-[#06373b] leading-snug group-hover:text-[#009cff] transition-colors">
-              {post.title}
-            </h2>
-
-            <p className="mt-2.5 text-sm leading-relaxed text-zinc-600 line-clamp-3">
-              {post.description}
-            </p>
-          </div>
-
-          <div className="mt-4 pt-3 border-t border-zinc-100 flex items-center justify-between text-xs font-extrabold">
-            <span className="text-teal-700">{post.author}</span>
-            <span className="text-[#009cff] inline-flex items-center gap-1">
-              <span>Read</span>
-              <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">&rarr;</span>
-            </span>
-          </div>
+            <div className="mt-4 pt-3 border-t border-zinc-100 flex items-center justify-between text-xs font-extrabold">
+              <span className="text-teal-700">{post.author}</span>
+              <span className="text-[#009cff] inline-flex items-center gap-1">
+                <span>Read</span>
+                <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">&rarr;</span>
+              </span>
+            </div>
+          </TranslateStaticRegion>
         </div>
       </Link>
     </article>

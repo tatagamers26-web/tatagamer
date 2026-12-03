@@ -5,6 +5,8 @@ import { Footer } from "@/components/Footer";
 import { Icon } from "../ui-icon";
 import { OG_IMAGE, SITE_NAME } from "@/lib/seo";
 import { PrivacyClient } from "./privacy-client";
+import { TranslateStaticRegion } from "@/components/i18n/Trans";
+import { LanguageSelector } from "@/components/i18n/LanguageSelector";
 
 export const revalidate = 86400;
 
@@ -65,18 +67,22 @@ export default function PrivacyPage() {
           </span>
         </div>
 
-        {/* Top Right Exit Link */}
-        <Link
-          href="/"
-          className="px-4 py-2 rounded-full bg-white text-[#06373b] font-bold text-xs shadow-sm hover:bg-teal-50 transition flex items-center gap-1.5"
-        >
-          <span>Exit</span>
-          <span aria-hidden="true">&rarr;</span>
-        </Link>
+        {/* Top Right Language + Exit Link */}
+        <div className="flex items-center gap-2.5">
+          <LanguageSelector variant="pill" />
+          <Link
+            href="/"
+            className="px-4 py-2 rounded-full bg-white text-[#06373b] font-bold text-xs shadow-sm hover:bg-teal-50 transition flex items-center gap-1.5"
+          >
+            <span>Exit</span>
+            <span aria-hidden="true">&rarr;</span>
+          </Link>
+        </div>
       </header>
 
       {/* Main Content Area */}
       <main className="py-6 sm:py-10">
+        <TranslateStaticRegion>
         {/* Hero Section */}
         <div className="text-center max-w-3xl mx-auto mb-12">
           <h1 className="text-3xl sm:text-4xl font-extrabold text-[#06373b] tracking-tight">
@@ -141,11 +147,13 @@ export default function PrivacyPage() {
             </h2>
           </a>
         </div>
+        </TranslateStaticRegion>
 
         {/* Interactive Privacy & Cookie Controls */}
         <PrivacyClient />
 
         {/* Detailed Legal Privacy Policy Document (Google AdSense & Search Compliant) */}
+        <TranslateStaticRegion>
         <article className="max-w-4xl mx-auto mt-14 bg-white rounded-4xl p-8 sm:p-12 shadow-lg text-[#06373b] leading-relaxed">
           <header className="border-b border-zinc-100 pb-6 mb-8">
             <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
@@ -308,6 +316,7 @@ export default function PrivacyPage() {
             </section>
           </div>
         </article>
+        </TranslateStaticRegion>
       </main>
 
       {/* Footer */}
