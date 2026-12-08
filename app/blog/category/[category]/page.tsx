@@ -52,7 +52,7 @@ export default async function BlogCategoryPage({ params }: BlogCategoryPageProps
 
   const [posts, games] = await Promise.all([
     getBlogPostsByCategory(category),
-    getGames(),
+    getGames().catch(() => []),
   ]);
 
   const popularGames = games

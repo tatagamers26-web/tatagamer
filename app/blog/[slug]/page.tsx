@@ -8,7 +8,7 @@ import {
   blogCategorySlug,
   getBlogPost,
   getBlogPosts,
-  getEmbeddedGamesForPost,
+  getBlogSlidersForPost,
 } from "@/lib/blog";
 import { BlogHeader } from "@/components/blog/BlogHeader";
 import { BlogArticleBody } from "@/components/blog/BlogArticleBody";
@@ -48,9 +48,11 @@ export async function generateMetadata({
 
   const url = `${siteUrl()}/blog/${post.slug}`;
   const ogImg = `${siteUrl()}${post.mainBanner}`;
+  const seoTitle = post.metaTitle || post.title;
+  const isDefaultOg = post.mainBanner === "/og-default.jpg";
 
   return {
-    title: post.title,
+    title: post.metaTitle ? { absolute: post.metaTitle } : post.title,
     description: post.description,
     keywords: post.tags,
     authors: [{ name: post.author }],
@@ -59,7 +61,7 @@ export async function generateMetadata({
       type: "article",
       url,
       siteName: SITE_NAME,
-      title: post.title,
+      title: seoTitle,
       description: post.description,
       publishedTime: post.publishedAt,
       modifiedTime: post.updatedAt,
@@ -67,15 +69,15 @@ export async function generateMetadata({
       images: [
         {
           url: ogImg,
-          width: 1420,
-          height: 600,
+          width: isDefaultOg ? 1024 : 1420,
+          height: isDefaultOg ? 1024 : 600,
           alt: post.mainBannerAlt,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: post.title,
+      title: seoTitle,
       description: post.description,
       images: [ogImg],
     },
@@ -87,10 +89,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const post = await getBlogPost(slug);
   if (!post) notFound();
 
-  const [allPosts, games, embeddedGames] = await Promise.all([
+  const [allPosts, games, { slider1Games, slider2Games }] = await Promise.all([
     getBlogPosts(),
-    getGames(),
-    getEmbeddedGamesForPost(post, 6),
+    getGames().catch(() => []),
+    getBlogSlidersForPost(post, 12),
   ]);
 
   const popularGames = games
@@ -99,17 +101,16 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   const relatedPosts = allPosts.filter((p) => p.slug !== post.slug).slice(0, 3);
   const canonicalUrl = `${siteUrl()}/blog/${post.slug}`;
+  const schemaImages = [post.mainBanner, post.banner1, post.banner2]
+    .filter(Boolean)
+    .map((src) => `${siteUrl()}${src}`);
 
   const articleLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
     description: post.description,
-    image: [
-      `${siteUrl()}${post.mainBanner}`,
-      `${siteUrl()}${post.banner1}`,
-      `${siteUrl()}${post.banner2}`,
-    ],
+    image: schemaImages,
     datePublished: post.publishedAt,
     dateModified: post.updatedAt,
     author: {
@@ -229,20 +230,22 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             </div>
           </header>
 
-          {/* ── 1. MAIN BANNER (1420 × 600px) ──────────────────────────────── */}
-          <figure className="mx-auto w-full max-w-355 mb-8 sm:mb-10">
-            <div className="relative w-full aspect-1420/600 overflow-hidden rounded-[20px] sm:rounded-3xl bg-slate-900 border border-teal-100/80 shadow-[0_8px_20px_rgba(6,55,59,0.12)]">
-              <Image
-                src={post.mainBanner}
-                alt={post.mainBannerAlt}
-                width={1420}
-                height={600}
-                preload
-                sizes="(max-width: 1500px) 100vw, 1420px"
-                className="h-full w-full object-cover"
-              />
-            </div>
-          </figure>
+          {/* ── 1. MAIN BANNER (1420 × 600px, shown once custom banner is added) ── */}
+          {post.mainBanner && post.mainBanner !== "/og-default.jpg" && (
+            <figure className="mx-auto w-full max-w-355 mb-8 sm:mb-10">
+              <div className="relative w-full aspect-1420/600 overflow-hidden rounded-[20px] sm:rounded-3xl bg-slate-900 border border-teal-100/80 shadow-[0_8px_20px_rgba(6,55,59,0.12)]">
+                <Image
+                  src={post.mainBanner}
+                  alt={post.mainBannerAlt}
+                  width={1420}
+                  height={600}
+                  preload
+                  sizes="(max-width: 1500px) 100vw, 1420px"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            </figure>
+          )}
 
           {/* ── 2. SYNCHRONIZED 950px CONTENT + 950×500 INNER BANNERS ─────── */}
           <div className="mx-auto w-full max-w-237.5">
@@ -286,8 +289,12 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               </nav>
             )}
 
-            {/* Synchronized Markdown Body + 950x500 Banner 1 + 950x500 Banner 2 */}
-            <BlogArticleBody post={post} embeddedGames={embeddedGames} />
+            {/* Synchronized Markdown Body + Dual Game Sliders + Inner Banners */}
+            <BlogArticleBody
+              post={post}
+              slider1Games={slider1Games}
+              slider2Games={slider2Games}
+            />
 
             {/* Optional AdSense Medium Rectangle inside 950px column (hidden until slotId provided) */}
             <div className="my-8 flex justify-center">

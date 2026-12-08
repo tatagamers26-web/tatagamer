@@ -13,9 +13,13 @@ export async function GET(request: Request) {
     ? Math.min(MAX_LIMIT, Math.floor(rawLimit))
     : DEFAULT_LIMIT;
 
-  const hits = searchGames(await getGames(), q)
-    .slice(0, limit)
-    .map((g) => ({ id: g.id, slug: g.slug, title: g.title, thumb: g.thumb }));
+  try {
+    const hits = searchGames(await getGames(), q)
+      .slice(0, limit)
+      .map((g) => ({ id: g.id, slug: g.slug, title: g.title, thumb: g.thumb }));
 
-  return Response.json(hits);
+    return Response.json(hits);
+  } catch {
+    return Response.json([]);
+  }
 }

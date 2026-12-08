@@ -99,7 +99,7 @@ export function FAQClient({ data }: { data: FAQCategory[] }) {
         <div className="relative flex items-center">
           <Icon
             name="search"
-            className="absolute start-4 w-5 h-5 text-zinc-400 pointer-events-none"
+            className="absolute inset-s-4 w-5 h-5 text-zinc-400 pointer-events-none"
           />
           <input
             type="text"
@@ -112,7 +112,7 @@ export function FAQClient({ data }: { data: FAQCategory[] }) {
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute end-4 p-1 rounded-full text-zinc-400 hover:text-zinc-600 cursor-pointer"
+              className="absolute inset-e-4 p-1 rounded-full text-zinc-400 hover:text-zinc-600 cursor-pointer"
             >
               <Icon name="close" className="w-4 h-4" />
             </button>

@@ -5,8 +5,12 @@ import { buildCategoryMetadata, CategoryPageView } from "@/components/CategoryPa
 export const revalidate = 3600;
 
 export async function generateStaticParams() {
-  const cats = await getCategories();
-  return cats.map((c) => ({ slug: categorySlug(c) }));
+  try {
+    const cats = await getCategories();
+    return cats.map((c) => ({ slug: categorySlug(c) }));
+  } catch {
+    return [];
+  }
 }
 
 interface CategoryPageProps {

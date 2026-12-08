@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { cache } from "react";
-import { getGames, searchGames, type Game } from "@/lib/games";
+import { categorySlug, getGames, searchGames, type Game } from "@/lib/games";
 
 export const BLOG_CATEGORIES = [
   "Game Guides",
@@ -17,9 +17,18 @@ export interface BlogFaq {
   a: string;
 }
 
+export interface BlogGameSliderConfig {
+  title: string;
+  subtitle?: string;
+  href: string;
+  category?: string;
+  keywords: string[];
+}
+
 export interface BlogPost {
   slug: string;
   title: string;
+  metaTitle?: string;
   description: string;
   category: BlogCategory;
   publishedAt: string;
@@ -37,6 +46,8 @@ export interface BlogPost {
   featured: boolean;
   gameCategory?: string;
   gameKeywords: string[];
+  slider1: BlogGameSliderConfig;
+  slider2?: BlogGameSliderConfig;
   keyTakeaways: string[];
   tags: string[];
   faqs: BlogFaq[];
@@ -51,7 +62,7 @@ export type MarkdownBlock =
   | { type: "list"; ordered: boolean; items: string[] }
   | { type: "blockquote"; text: string }
   | { type: "table"; headers: string[]; rows: string[][] }
-  | { type: "marker"; name: "banner-1" | "banner-2" | "games" };
+  | { type: "marker"; name: "banner-1" | "banner-2" | "games" | "games-1" | "games-2" };
 
 const BLOG_DIR = path.join(process.cwd(), "content", "blog");
 
@@ -179,8 +190,17 @@ export function parseMarkdownBlocks(markdown: string): MarkdownBlock[] {
     }
 
     // Placement markers
-    if (line === "[[banner-1]]" || line === "[[banner-2]]" || line === "[[games]]") {
-      blocks.push({ type: "marker", name: line.slice(2, -2) as "banner-1" | "banner-2" | "games" });
+    if (
+      line === "[[banner-1]]" ||
+      line === "[[banner-2]]" ||
+      line === "[[games]]" ||
+      line === "[[games-1]]" ||
+      line === "[[games-2]]"
+    ) {
+      blocks.push({
+        type: "marker",
+        name: line.slice(2, -2) as "banner-1" | "banner-2" | "games" | "games-1" | "games-2",
+      });
       i++;
       continue;
     }
@@ -247,6 +267,8 @@ export function parseMarkdownBlocks(markdown: string): MarkdownBlock[] {
         cur === "[[banner-1]]" ||
         cur === "[[banner-2]]" ||
         cur === "[[games]]" ||
+        cur === "[[games-1]]" ||
+        cur === "[[games-2]]" ||
         /^(#{2,3})\s+/.test(cur) ||
         cur.startsWith(">") ||
         cur.startsWith("|") ||
@@ -285,7 +307,10 @@ function loadAllPostsSync(): BlogPost[] {
       .filter((b): b is Extract<MarkdownBlock, { type: "heading" }> => b.type === "heading")
       .map((h) => ({ id: h.id, text: h.text, level: h.level }));
 
-    const words = body.replace(/\[\[(banner-1|banner-2|games)\]\]/g, "").split(/\s+/).filter(Boolean).length;
+    const words = body
+      .replace(/\[\[(banner-1|banner-2|games|games-1|games-2)\]\]/g, "")
+      .split(/\s+/)
+      .filter(Boolean).length;
     const readingMinutes = Math.max(2, Math.ceil(words / 200));
 
     const faqsRaw = Array.isArray(meta.faqs) ? meta.faqs : [];
@@ -296,26 +321,82 @@ function loadAllPostsSync(): BlogPost[] {
       })
       .filter((f): f is BlogFaq => f !== null);
 
+    const gameCategory = meta.gameCategory ? String(meta.gameCategory).trim() : undefined;
+    const gameKeywords = Array.isArray(meta.gameKeywords) ? meta.gameKeywords.map(String) : [];
+
+    const slider1Category = meta.slider1Category
+      ? String(meta.slider1Category).trim()
+      : gameCategory;
+    const slider1Keywords = Array.isArray(meta.slider1Keywords)
+      ? meta.slider1Keywords.map(String)
+      : gameKeywords;
+    const slider1: BlogGameSliderConfig = {
+      title: meta.slider1Title
+        ? String(meta.slider1Title).trim()
+        : slider1Category
+          ? `Top ${slider1Category} Games Featured in This Guide`
+          : "Featured Browser Games",
+      subtitle: meta.slider1Subtitle ? String(meta.slider1Subtitle).trim() : undefined,
+      href: meta.slider1Href
+        ? String(meta.slider1Href).trim()
+        : slider1Category
+          ? `/category/${categorySlug(slider1Category)}`
+          : "/popular-games",
+      category: slider1Category,
+      keywords: slider1Keywords,
+    };
+
+    const hasSlider2 =
+      Boolean(meta.slider2Title) ||
+      Boolean(meta.slider2Category) ||
+      (Array.isArray(meta.slider2Keywords) && meta.slider2Keywords.length > 0) ||
+      blocks.some((b) => b.type === "marker" && b.name === "games-2");
+
+    const slider2Category = meta.slider2Category ? String(meta.slider2Category).trim() : undefined;
+    const slider2Keywords = Array.isArray(meta.slider2Keywords)
+      ? meta.slider2Keywords.map(String)
+      : [];
+    const slider2: BlogGameSliderConfig | undefined = hasSlider2
+      ? {
+          title: meta.slider2Title
+            ? String(meta.slider2Title).trim()
+            : slider2Category
+              ? `More ${slider2Category} Games to Try`
+              : "More Instant-Play Games",
+          subtitle: meta.slider2Subtitle ? String(meta.slider2Subtitle).trim() : undefined,
+          href: meta.slider2Href
+            ? String(meta.slider2Href).trim()
+            : slider2Category
+              ? `/category/${categorySlug(slider2Category)}`
+              : "/",
+          category: slider2Category,
+          keywords: slider2Keywords,
+        }
+      : undefined;
+
     posts.push({
       slug,
       title,
+      metaTitle: meta.metaTitle ? String(meta.metaTitle).trim() : undefined,
       description,
       category: normalizeCategory(meta.category as string | undefined),
       publishedAt,
       updatedAt,
       author: String(meta.author ?? "TataGamer Editorial Team").trim(),
       authorRole: String(meta.authorRole ?? "Browser Gaming Curators").trim(),
-      mainBanner: String(meta.mainBanner ?? "/og-default.jpg").trim(),
+      mainBanner: meta.mainBanner ? String(meta.mainBanner).trim() : "/og-default.jpg",
       mainBannerAlt: String(meta.mainBannerAlt ?? title).trim(),
-      banner1: String(meta.banner1 ?? "/og-default.jpg").trim(),
+      banner1: typeof meta.banner1 === "string" ? meta.banner1.trim() : "",
       banner1Alt: String(meta.banner1Alt ?? `${title} gameplay highlight`).trim(),
       banner1Caption: meta.banner1Caption ? String(meta.banner1Caption).trim() : undefined,
-      banner2: String(meta.banner2 ?? "/og-default.jpg").trim(),
+      banner2: typeof meta.banner2 === "string" ? meta.banner2.trim() : "",
       banner2Alt: String(meta.banner2Alt ?? `${title} strategy highlight`).trim(),
       banner2Caption: meta.banner2Caption ? String(meta.banner2Caption).trim() : undefined,
       featured: Boolean(meta.featured),
-      gameCategory: meta.gameCategory ? String(meta.gameCategory).trim() : undefined,
-      gameKeywords: Array.isArray(meta.gameKeywords) ? meta.gameKeywords.map(String) : [],
+      gameCategory,
+      gameKeywords,
+      slider1,
+      slider2,
       keyTakeaways: Array.isArray(meta.keyTakeaways) ? meta.keyTakeaways.map(String) : [],
       tags: Array.isArray(meta.tags) ? meta.tags.map(String) : [],
       faqs,
@@ -342,50 +423,86 @@ export async function getBlogPostsByCategory(category: BlogCategory): Promise<Bl
   return posts.filter((p) => p.category === category);
 }
 
+function pickGamesForConfig(
+  games: Game[],
+  config: BlogGameSliderConfig,
+  limit: number,
+  excludeIds: Set<string>
+): Game[] {
+  const picked: Game[] = [];
+  const seen = new Set<string>(excludeIds);
+
+  // Round-robin through keywords so every keyword contributes balanced hits
+  const keywordPools = config.keywords.map((kw) => searchGames(games, kw));
+  let addedInPass = true;
+  while (picked.length < limit && addedInPass) {
+    addedInPass = false;
+    for (const pool of keywordPools) {
+      if (picked.length >= limit) break;
+      const next = pool.find((g) => !seen.has(g.id));
+      if (next) {
+        seen.add(next.id);
+        picked.push(next);
+        addedInPass = true;
+      }
+    }
+  }
+
+  if (picked.length < limit && config.category) {
+    const catMatches = games.filter(
+      (g) => g.category.toLowerCase() === config.category!.toLowerCase() && !seen.has(g.id)
+    );
+    for (const g of catMatches.slice(0, limit - picked.length)) {
+      seen.add(g.id);
+      picked.push(g);
+    }
+  }
+
+  if (picked.length < limit) {
+    for (const g of games) {
+      if (!seen.has(g.id)) {
+        seen.add(g.id);
+        picked.push(g);
+        if (picked.length >= limit) break;
+      }
+    }
+  }
+
+  return picked.slice(0, limit);
+}
+
 /**
  * Resolves live playable games from the GameMonetize catalog matching the article's
  * keywords or category, falling back cleanly if the feed rotates.
  */
-export async function getEmbeddedGamesForPost(post: BlogPost, limit = 6): Promise<Game[]> {
+export async function getEmbeddedGamesForPost(post: BlogPost, limit = 12): Promise<Game[]> {
   try {
     const games = await getGames();
-    const picked: Game[] = [];
-    const seen = new Set<string>();
-
-    for (const kw of post.gameKeywords) {
-      const hits = searchGames(games, kw);
-      for (const hit of hits) {
-        if (!seen.has(hit.id)) {
-          seen.add(hit.id);
-          picked.push(hit);
-          break;
-        }
-      }
-      if (picked.length >= limit) return picked;
-    }
-
-    if (post.gameCategory) {
-      const catMatches = games.filter(
-        (g) => g.category.toLowerCase() === post.gameCategory!.toLowerCase() && !seen.has(g.id)
-      );
-      for (const g of catMatches.slice(0, limit - picked.length)) {
-        seen.add(g.id);
-        picked.push(g);
-      }
-    }
-
-    if (picked.length < limit) {
-      for (const g of games) {
-        if (!seen.has(g.id)) {
-          seen.add(g.id);
-          picked.push(g);
-          if (picked.length >= limit) break;
-        }
-      }
-    }
-
-    return picked.slice(0, limit);
+    return pickGamesForConfig(games, post.slider1, limit, new Set<string>());
   } catch {
     return [];
+  }
+}
+
+/**
+ * Resolves two distinct, context-matched game slider lists for an article.
+ */
+export async function getBlogSlidersForPost(
+  post: BlogPost,
+  limit = 12
+): Promise<{ slider1Games: Game[]; slider2Games: Game[] }> {
+  try {
+    const games = await getGames();
+    const exclude = new Set<string>();
+    const slider1Games = pickGamesForConfig(games, post.slider1, limit, exclude);
+    for (const g of slider1Games) exclude.add(g.id);
+
+    const slider2Games = post.slider2
+      ? pickGamesForConfig(games, post.slider2, limit, exclude)
+      : [];
+
+    return { slider1Games, slider2Games };
+  } catch {
+    return { slider1Games: [], slider2Games: [] };
   }
 }

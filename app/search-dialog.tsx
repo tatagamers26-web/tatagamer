@@ -97,7 +97,7 @@ export function SearchDialog({ popular }: { popular: SearchGame[] }) {
         <form action="/" onSubmit={() => ref.current?.close()} className="relative">
           <Icon
             name="search"
-            className="pointer-events-none absolute start-4 sm:start-5 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-400"
+            className="pointer-events-none absolute inset-s-4 sm:inset-s-5 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-400"
           />
           <input
             type="search"

@@ -548,7 +548,7 @@ export function GameComments({
             </span>
           </div>
 
-          <p className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-zinc-700">
+          <p className="mt-1 whitespace-pre-line wrap-break-word text-sm leading-relaxed text-zinc-700">
             {c.body}
           </p>
 

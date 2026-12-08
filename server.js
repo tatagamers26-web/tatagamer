@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 // Startup file for hosts that launch a JS entry point instead of `next start`
 // (Hostinger hPanel Node.js apps, Passenger, cPanel). Run `npm run build` first.
 const { createServer } = require("http");
