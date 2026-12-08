@@ -3,11 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Game } from "@/lib/games";
 import { parseMarkdownBlocks, type BlogPost, type MarkdownBlock } from "@/lib/blog";
-import { GameCard } from "@/components/GameCard";
+import { BlogGameSlider } from "@/components/blog/BlogGameSlider";
 
 interface BlogArticleBodyProps {
   post: BlogPost;
-  embeddedGames: Game[];
+  slider1Games: Game[];
+  slider2Games?: Game[];
 }
 
 /**
@@ -92,6 +93,8 @@ function InnerBanner({
   alt: string;
   caption?: string;
 }) {
+  if (!src) return null;
+
   return (
     <figure className="my-8 w-full">
       <div className="relative w-full aspect-950/500 overflow-hidden rounded-[20px] sm:rounded-3xl bg-slate-900 border border-teal-100 shadow-[0_6px_16px_rgba(6,55,59,0.12)]">
@@ -113,59 +116,15 @@ function InnerBanner({
   );
 }
 
-function EmbeddedGamesBlock({
-  games,
-  category,
-}: {
-  games: Game[];
-  category?: string;
-}) {
-  if (!games.length) return null;
-
-  return (
-    <aside
-      aria-label="Recommended playable games"
-      className="my-8 w-full rounded-3xl border border-sky-100 bg-sky-50/70 p-5 sm:p-6"
-    >
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <span className="inline-block rounded-full bg-[#009cff]/10 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[#009cff]">
-            Play Instantly
-          </span>
-          <h3 className="mt-1 text-lg font-extrabold text-[#06373b]">
-            {category ? `Top ${category} Games Featured in This Guide` : "Featured Browser Games"}
-          </h3>
-        </div>
-        <Link
-          href="/"
-          className="text-xs font-extrabold text-[#009cff] hover:underline"
-        >
-          Browse all games &rarr;
-        </Link>
-      </div>
-
-      <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
-        {games.map((g) => (
-          <GameCard
-            key={g.id}
-            id={g.id}
-            title={g.title}
-            slug={g.slug}
-            thumbnail={g.thumb}
-            category={g.category}
-          />
-        ))}
-      </div>
-    </aside>
-  );
-}
-
-function injectDefaultMarkers(blocks: MarkdownBlock[]): MarkdownBlock[] {
+function injectDefaultMarkers(blocks: MarkdownBlock[], hasSlider2: boolean): MarkdownBlock[] {
   const hasB1 = blocks.some((b) => b.type === "marker" && b.name === "banner-1");
   const hasB2 = blocks.some((b) => b.type === "marker" && b.name === "banner-2");
-  const hasGames = blocks.some((b) => b.type === "marker" && b.name === "games");
+  const hasGames1 = blocks.some(
+    (b) => b.type === "marker" && (b.name === "games" || b.name === "games-1")
+  );
+  const hasGames2 = blocks.some((b) => b.type === "marker" && b.name === "games-2");
 
-  if (hasB1 && hasB2 && hasGames) return blocks;
+  if (hasB1 && hasB2 && hasGames1 && (!hasSlider2 || hasGames2)) return blocks;
 
   const result = [...blocks];
   const contentCount = result.length;
@@ -174,21 +133,29 @@ function injectDefaultMarkers(blocks: MarkdownBlock[]): MarkdownBlock[] {
     const pos = Math.min(result.length, Math.max(1, Math.floor(contentCount * 0.3)));
     result.splice(pos, 0, { type: "marker", name: "banner-1" });
   }
-  if (!hasGames) {
-    const pos = Math.min(result.length, Math.max(2, Math.floor(result.length * 0.55)));
-    result.splice(pos, 0, { type: "marker", name: "games" });
+  if (!hasGames1) {
+    const pos = Math.min(result.length, Math.max(2, Math.floor(result.length * 0.48)));
+    result.splice(pos, 0, { type: "marker", name: "games-1" });
   }
   if (!hasB2) {
-    const pos = Math.min(result.length, Math.max(3, Math.floor(result.length * 0.72)));
+    const pos = Math.min(result.length, Math.max(3, Math.floor(result.length * 0.68)));
     result.splice(pos, 0, { type: "marker", name: "banner-2" });
+  }
+  if (hasSlider2 && !hasGames2) {
+    const pos = Math.min(result.length, Math.max(4, Math.floor(result.length * 0.78)));
+    result.splice(pos, 0, { type: "marker", name: "games-2" });
   }
 
   return result;
 }
 
-export function BlogArticleBody({ post, embeddedGames }: BlogArticleBodyProps) {
+export function BlogArticleBody({
+  post,
+  slider1Games,
+  slider2Games = [],
+}: BlogArticleBodyProps) {
   const rawBlocks = parseMarkdownBlocks(post.content);
-  const blocks = injectDefaultMarkers(rawBlocks);
+  const blocks = injectDefaultMarkers(rawBlocks, Boolean(post.slider2 && slider2Games.length > 0));
 
   return (
     <div className="space-y-5 text-base sm:text-[17px] leading-[1.8] text-zinc-700">
@@ -214,11 +181,29 @@ export function BlogArticleBody({ post, embeddedGames }: BlogArticleBodyProps) {
               />
             );
           }
+          if (block.name === "games-2") {
+            if (!post.slider2 || !slider2Games.length) return null;
+            return (
+              <BlogGameSlider
+                key={`games2-${idx}`}
+                games={slider2Games}
+                title={post.slider2.title}
+                subtitle={post.slider2.subtitle}
+                href={post.slider2.href}
+                badge="Section Picks"
+                variant="teal"
+              />
+            );
+          }
           return (
-            <EmbeddedGamesBlock
-              key={`games-${idx}`}
-              games={embeddedGames}
-              category={post.gameCategory}
+            <BlogGameSlider
+              key={`games1-${idx}`}
+              games={slider1Games}
+              title={post.slider1.title}
+              subtitle={post.slider1.subtitle}
+              href={post.slider1.href}
+              badge="Play Instantly"
+              variant="sky"
             />
           );
         }

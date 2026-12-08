@@ -256,7 +256,7 @@ export async function GET(request: Request) {
     const post = await getBlogPost(slug);
     if (post) {
       const cleanedBody = post.content
-        .replace(/\[\[(banner-1|banner-2|games)\]\]/g, "")
+        .replace(/\[\[(banner-1|banner-2|games|games-1|games-2)\]\]/g, "")
         .replace(/\n{3,}/g, "\n\n")
         .trim();
 

@@ -202,7 +202,7 @@ export function AdminCommentsClient() {
                       </span>
                     </div>
 
-                    <p className="text-sm text-zinc-700 whitespace-pre-line break-words mb-3">
+                    <p className="text-sm text-zinc-700 whitespace-pre-line wrap-break-word mb-3">
                       {entry.body}
                     </p>
 

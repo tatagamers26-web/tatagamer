@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 };
 
 export default async function BlogIndexPage() {
-  const [posts, games] = await Promise.all([getBlogPosts(), getGames()]);
+  const [posts, games] = await Promise.all([getBlogPosts(), getGames().catch(() => [])]);
   const popularGames = games
     .slice(0, 12)
     .map((g) => ({ id: g.id, slug: g.slug, title: g.title, thumb: g.thumb }));

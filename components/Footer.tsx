@@ -84,7 +84,7 @@ export async function Footer({
                   <Link
                     key={cat.slug}
                     href={`/category/${cat.slug}`}
-                    className="group inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/90 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-300 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-500/50 hover:bg-slate-850 hover:text-white"
+                    className="group inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/90 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-300 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-500/50 hover:bg-slate-800 hover:text-white"
                   >
                     <span>
                       <TCat name={cat.categoryKey} />

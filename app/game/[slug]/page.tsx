@@ -33,8 +33,12 @@ import { LanguageSelector } from "@/components/i18n/LanguageSelector";
 export const revalidate = 3600;
 
 export async function generateStaticParams() {
-  const games = await getGames();
-  return games.slice(0, 50).map((g) => ({ slug: g.slug }));
+  try {
+    const games = await getGames();
+    return games.slice(0, 50).map((g) => ({ slug: g.slug }));
+  } catch {
+    return [];
+  }
 }
 
 const SIDEBAR = 17;
