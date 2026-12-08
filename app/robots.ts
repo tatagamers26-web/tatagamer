@@ -5,6 +5,7 @@ import { siteUrl, isAllowCrawl } from "@/lib/seo";
 const DISALLOWED_PATHS = ["/api/", "/*?q=", "/*?page=", "/*?cat=", "/*?cat=*&page="];
 
 const ALLOWED_BOTS = [
+  "*",
   "Googlebot",
   "Bingbot",
   "Mediapartners-Google",
@@ -15,7 +16,6 @@ const ALLOWED_BOTS = [
   "ClaudeBot",
   "anthropic-ai",
   "Google-Extended",
-  "*",
 ];
 
 export default function robots(): MetadataRoute.Robots {
