@@ -52,11 +52,16 @@ async function getShard0Entries(games: Game[]): Promise<SitemapEntry[]> {
     }
   }
 
+  const latestBlogIso = latestIso(
+    blogPosts.map((p) => new Date(`${p.updatedAt}T00:00:00Z`).toISOString()),
+    STATIC_LAST_MOD
+  );
+
   const entries: SitemapEntry[] = [
     { url: base, lastModified: catalogLastMod, changeFrequency: "daily", priority: 1.0 },
     { url: `${base}/popular-games`, lastModified: catalogLastMod, changeFrequency: "daily", priority: 0.9 },
     { url: `${base}/new-games`, lastModified: catalogLastMod, changeFrequency: "daily", priority: 0.9 },
-    { url: `${base}/blog`, lastModified: STATIC_LAST_MOD, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${base}/blog`, lastModified: latestBlogIso, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/about`, lastModified: STATIC_LAST_MOD, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/faq`, lastModified: STATIC_LAST_MOD, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/developers`, lastModified: STATIC_LAST_MOD, changeFrequency: "monthly", priority: 0.7 },
@@ -65,7 +70,7 @@ async function getShard0Entries(games: Game[]): Promise<SitemapEntry[]> {
     { url: `${base}/terms`, lastModified: STATIC_LAST_MOD, changeFrequency: "monthly", priority: 0.5 },
     ...BLOG_CATEGORIES.map((c) => ({
       url: `${base}/blog/category/${blogCategorySlug(c)}`,
-      lastModified: STATIC_LAST_MOD,
+      lastModified: latestBlogIso,
       changeFrequency: "weekly" as const,
       priority: 0.7,
     })),
@@ -141,6 +146,24 @@ export async function getSitemapIndexDescriptors(): Promise<
   }
 
   return descriptors;
+}
+
+const MAX_URLSET_ENTRIES = 50_000;
+
+export async function getAllSitemapEntries(): Promise<SitemapEntry[]> {
+  const base = siteUrl();
+  const games = await getGames();
+  const coreEntries = await getShard0Entries(games);
+  const remaining = Math.max(0, MAX_URLSET_ENTRIES - coreEntries.length);
+
+  const gameEntries: SitemapEntry[] = games.slice(0, remaining).map((g) => ({
+    url: `${base}/game/${g.slug}`,
+    lastModified: g.updatedAt ?? g.createdAt ?? STATIC_LAST_MOD,
+    changeFrequency: "weekly" as const,
+    priority: 0.6,
+  }));
+
+  return [...coreEntries, ...gameEntries];
 }
 
 export async function getSitemapShardEntries(shardId: number): Promise<SitemapEntry[] | null> {

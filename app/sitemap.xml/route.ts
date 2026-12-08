@@ -1,10 +1,10 @@
-import { getSitemapIndexDescriptors, renderSitemapIndexXml } from "@/lib/sitemap";
+import { getAllSitemapEntries, renderUrlSetXml } from "@/lib/sitemap";
 
 export const revalidate = 3600;
 
 export async function GET() {
-  const descriptors = await getSitemapIndexDescriptors();
-  const xml = renderSitemapIndexXml(descriptors);
+  const entries = await getAllSitemapEntries();
+  const xml = renderUrlSetXml(entries);
   return new Response(xml, {
     status: 200,
     headers: {

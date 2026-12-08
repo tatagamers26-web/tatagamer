@@ -121,7 +121,7 @@ export default async function Home() {
   const origin = siteUrl();
   const webPageLd = {
     "@context": "https://schema.org",
-    "@type": "WebPage",
+    "@type": "CollectionPage",
     name: `${SITE_NAME} | Free Online Games - Play Now!`,
     description: SITE_DISAMBIGUATION,
     url: origin,
@@ -141,6 +141,32 @@ export default async function Home() {
       acceptedAnswer: {
         "@type": "Answer",
         text: item.a,
+      },
+    })),
+  };
+
+  const gameListLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `Popular Free Browser Games on ${SITE_NAME}`,
+    numberOfItems: games.length,
+    itemListElement: games.slice(0, 12).map((g, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "VideoGame",
+        name: g.title,
+        url: `${origin}/game/${g.slug}`,
+        image: g.thumb,
+        genre: g.category,
+        applicationCategory: "Game",
+        operatingSystem: "Any (Web Browser)",
+        isAccessibleForFree: true,
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD",
+        },
       },
     })),
   };
@@ -221,7 +247,7 @@ export default async function Home() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify([webPageLd, faqLd]).replace(/</g, "\\u003c"),
+          __html: JSON.stringify([webPageLd, faqLd, gameListLd]).replace(/</g, "\\u003c"),
         }}
       />
 

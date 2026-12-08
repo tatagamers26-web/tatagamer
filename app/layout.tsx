@@ -4,6 +4,7 @@ import Script from "next/script";
 import "./globals.css";
 import { OG_IMAGE, SITE_DISAMBIGUATION, SITE_NAME, SITE_TAGLINE, siteUrl } from "@/lib/seo";
 import { LanguageProvider } from "@/components/i18n/LanguageProvider";
+import { WebMcpTools } from "@/components/WebMcpTools";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -128,6 +129,25 @@ export default function RootLayout({ children }: RootLayoutProps) {
     },
   };
 
+  const serviceLd = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: `${SITE_NAME} Free Online Browser Games`,
+    serviceType: "Free HTML5 and WebGL Browser Gaming Portal",
+    description: SITE_DISAMBIGUATION,
+    url: origin,
+    provider: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: origin,
+    },
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+    },
+  };
+
   return (
     <html
       lang="en"
@@ -145,7 +165,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify([websiteLd, orgLd]).replace(/</g, "\\u003c"),
+            __html: JSON.stringify([websiteLd, orgLd, serviceLd]).replace(/</g, "\\u003c"),
           }}
         />
         {/* Google Tag Manager */}
@@ -189,7 +209,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             className="hidden invisible"
           />
         </noscript>
-        <LanguageProvider>{children}</LanguageProvider>
+        <LanguageProvider>
+          <WebMcpTools />
+          {children}
+        </LanguageProvider>
       </body>
     </html>
   );
